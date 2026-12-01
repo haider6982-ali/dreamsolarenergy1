@@ -1,0 +1,221 @@
+import {
+  ProjectItem,
+  initialProjects as fallbackProjects,
+} from "@/content/projects";
+import { createAdminClient, getReadClient } from "@/lib/supabase/admin";
+import type { Database } from "@/lib/supabase/types";
+import { safeJsonParse } from "@/lib/server/utils/parsers";
+import { CMS_FALLBACK_SOURCES, DEFAULT_PROJECT_IMAGE } from "./constants";
+
+type ProjectRow = Database["public"]["Tables"]["projects"]["Row"];
+type InquiryRow = Database["public"]["Tables"]["inquiries"]["Row"];
+
+interface ProjectFallbackMetadata {
+  clientName?: string | null;
+  completionDate?: string | null;
+  coverImage?: string;
+  hardwareSpecs?: string[];
+  summary?: string | null;
+  description?: string | null;
+  isFeatured?: boolean;
+}
+
+export interface CreateProjectInput {
+  title: string;
+  slug: string;
+  systemSize: string;
+  systemType: string;
+  location: string;
+  clientName: string | null;
+  completionDate: string | null;
+  coverImage: string;
+  hardwareSpecs: string[];
+  summary: string | null;
+  description: string | null;
+  isFeatured: boolean;
+}
+
+function mapProjectRow(row: ProjectRow): ProjectItem {
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    systemSize: row.system_size,
+    systemType: row.system_type as ProjectItem["systemType"],
+    location: row.location,
+    clientName: row.client_name || undefined,
+    completionDate: row.completion_date || undefined,
+    coverImage: row.cover_image,
+    gallery: Array.isArray(row.gallery) ? (row.gallery as string[]) : [],
+    hardwareSpecs: Array.isArray(row.hardware_specs)
+      ? (row.hardware_specs as string[])
+      : [],
+    summary: row.summary || "",
+    description: row.description || "",
+    isFeatured: Boolean(row.is_featured),
+    displayOrder: row.display_order || 0,
+  };
+}
+
+function mapInquiryToProject(row: InquiryRow): ProjectItem | null {
+  const meta = safeJsonParse<ProjectFallbackMetadata>(row.message);
+  if (!meta) return null;
+
+  return {
+    id: row.id,
+    slug: row.system_size || row.id,
+    title: row.customer_name || "Solar Installation Project",
+    systemSize: row.monthly_bill || "Custom System",
+    systemType: (row.property_type || "residential") as ProjectItem["systemType"],
+    location: row.area || "Vehari, Punjab",
+    clientName: meta.clientName || undefined,
+    completionDate: meta.completionDate || undefined,
+    coverImage: meta.coverImage || DEFAULT_PROJECT_IMAGE,
+    gallery: Array.isArray(row.cart_items) ? (row.cart_items as string[]) : [],
+    hardwareSpecs: Array.isArray(meta.hardwareSpecs) ? meta.hardwareSpecs : [],
+    summary: meta.summary || "",
+    description: meta.description || "",
+    isFeatured: Boolean(meta.isFeatured),
+    displayOrder: 0,
+  };
+}
+
+export async function findAllProjects(): Promise<ProjectItem[]> {
+  try {
+    const supabase = getReadClient(true);
+    if (!supabase) return fallbackProjects;
+
+    const merged: ProjectItem[] = [];
+    const seenSlugs = new Set<string>();
+
+    // 1. Primary `projects` table
+    const { data, error } = await (supabase.from("projects") as any)
+      .select("*")
+      .order("display_order", { ascending: true })
+      .order("created_at", { ascending: false });
+
+    if (!error && Array.isArray(data)) {
+      for (const p of data as ProjectRow[]) {
+        const item = mapProjectRow(p);
+        seenSlugs.add(item.slug);
+        merged.push(item);
+      }
+    }
+
+    // 2. Fallback CMS records from `inquiries` (`source = 'cms_project'`)
+    const { data: cmsData, error: cmsError } = await (
+      supabase.from("inquiries") as any
+    )
+      .select("*")
+      .eq("source", CMS_FALLBACK_SOURCES.PROJECT)
+      .order("created_at", { ascending: false });
+
+    if (!cmsError && Array.isArray(cmsData)) {
+      for (const row of cmsData as InquiryRow[]) {
+        const mapped = mapInquiryToProject(row);
+        if (mapped && !seenSlugs.has(mapped.slug)) {
+          seenSlugs.add(mapped.slug);
+          merged.push(mapped);
+        }
+      }
+    }
+
+    // 3. Built-in showcase projects
+    for (const fb of fallbackProjects) {
+      if (!seenSlugs.has(fb.slug)) {
+        seenSlugs.add(fb.slug);
+        merged.push(fb);
+      }
+    }
+
+    return merged;
+  } catch (err) {
+    console.warn("Falling back to local projects:", err);
+    return fallbackProjects;
+  }
+}
+
+export async function insertProject(
+  input: CreateProjectInput
+): Promise<{ data?: { id: string; slug: string }; error?: string }> {
+  const supabase = createAdminClient();
+
+  // 1. Primary `projects` table
+  const { data, error } = await (supabase.from("projects") as any)
+    .insert({
+      title: input.title,
+      slug: input.slug,
+      system_size: input.systemSize,
+      system_type: input.systemType,
+      location: input.location,
+      client_name: input.clientName,
+      completion_date: input.completionDate,
+      cover_image: input.coverImage,
+      gallery: [input.coverImage],
+      hardware_specs: input.hardwareSpecs,
+      summary: input.summary,
+      description: input.description,
+      is_featured: input.isFeatured,
+      display_order: 0,
+    })
+    .select("id, slug")
+    .single();
+
+  if (!error && data) {
+    return { data: data as { id: string; slug: string } };
+  }
+
+  // 2. Fallback to `inquiries` (`source = 'cms_project'`)
+  const payload = JSON.stringify({
+    clientName: input.clientName,
+    completionDate: input.completionDate,
+    coverImage: input.coverImage,
+    hardwareSpecs: input.hardwareSpecs,
+    summary: input.summary,
+    description: input.description,
+    isFeatured: input.isFeatured,
+  });
+
+  const { data: cmsData, error: cmsError } = await (
+    supabase.from("inquiries") as any
+  )
+    .insert({
+      source: CMS_FALLBACK_SOURCES.PROJECT,
+      customer_name: input.title,
+      phone: "N/A",
+      area: input.location,
+      property_type: input.systemType,
+      system_size: input.slug,
+      monthly_bill: input.systemSize,
+      cart_items: [input.coverImage],
+      message: payload,
+      status: "published",
+    })
+    .select("id")
+    .single();
+
+  if (cmsError) {
+    return { error: cmsError.message };
+  }
+
+  return { data: { id: cmsData?.id, slug: input.slug } };
+}
+
+export async function deleteProjectById(id: string): Promise<{ error?: string }> {
+  const supabase = createAdminClient();
+
+  const { data: deleted, error } = await (supabase.from("projects") as any)
+    .delete()
+    .eq("id", id)
+    .select("id");
+
+  if (!error && Array.isArray(deleted) && deleted.length > 0) {
+    return {};
+  }
+
+  const { error: cmsError } = await (supabase.from("inquiries") as any)
+    .delete()
+    .eq("id", id);
+
+  return cmsError ? { error: cmsError.message } : {};
+}

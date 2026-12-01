@@ -1,12 +1,9 @@
-"use client";
-
-import React, { useEffect, useRef, useState } from "react";
+import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
   Home,
   Store,
-  Factory,
   Wheat,
   Zap,
   ShieldCheck,
@@ -15,37 +12,22 @@ import {
   MessageSquare,
   Wrench,
   FileCheck2,
+  Factory,
 } from "lucide-react";
-import { useQuoteModal } from "@/components/providers/QuoteModalContext";
 import PageHero from "@/components/ui/PageHero";
 import ProcessTimeline from "@/components/ui/ProcessTimeline";
+import TurnkeyPackagesSection from "@/components/sections/TurnkeyPackagesSection";
+import { fetchPackages } from "@/lib/data/products";
 
-function useInView(threshold = 0.15) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [inView, setInView] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(
-      ([e]) => { if (e.isIntersecting) { setInView(true); obs.disconnect(); } },
-      { threshold }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, [threshold]);
-  return { ref, inView };
-}
-
-export default function ServicesPage() {
-  const { openModal } = useQuoteModal();
-  const { ref: workflowRef, inView: workflowVisible } = useInView(0.15);
+export default async function ServicesPage() {
+  const packages = await fetchPackages();
 
   const services = [
     {
       id: "residential",
       icon: Home,
       title: "Home Solar Systems",
-      subtitle: "4 kW to 20 kW Turnkey Rooftop Installations",
+      subtitle: "3 kW to 15 kW Turnkey Rooftop Installations",
       desc: "Custom-designed rooftop solar systems for private homes, bungalows, and housing societies. Cut your monthly electricity bill by 80% to 90%, run your inverter ACs during scorching afternoon heat, and sleep peacefully with automatic night battery backup.",
       features: [
         "Run 1 to 4 Inverter ACs + Refrigerator during peak daytime sunlight",
@@ -163,35 +145,32 @@ export default function ServicesPage() {
 
   return (
     <div className="bg-solar-alabaster min-h-screen">
-      {/* Page Hero */}
+      {/* 1. Page Hero */}
       <PageHero
-        crumb="Services"
-        eyebrow="Turnkey Engineering"
-        title="Professional Solar Installation &"
-        accent="Turnkey Services"
+        variant="dark"
+        crumb="Services & Turnkey Packages"
+        eyebrow="Solar Solutions & Turnkey Systems"
+        title="Engineering Services & Complete"
+        accent="Solar Packages"
         description={
           <p>
-            From residential homes and commercial plazas to agricultural tube wells and MEPCO Net Metering, Dream Solar Energy provides complete turnkey solar engineering with 25-year reliability.
+            From turnkey 4 kW to 10 kW rooftop systems to large commercial installations, agricultural solar tube wells, and MEPCO Net-Metering — we engineer solutions that deliver 25+ years of clean, zero-bill energy.
           </p>
         }
-        visualTone="navy"
-        visualKicker="Complete Turnkey Service"
-        visualBody="From initial roof survey to green meter activation — we handle everything"
-        photoSrc="/images/turnkey-installation.jpg"
-        photoAlt="Solar installation engineers at work"
         stats={[
           { value: "500+", label: "Turnkey Installs" },
+          { value: "25-Yr", label: "Panel Warranty" },
           { value: "48-72h", label: "Fast Deployment" },
         ]}
         actions={
           <>
-            <button
-              onClick={() => openModal()}
-              className="inline-flex items-center justify-center gap-2 bg-solar-deep hover:bg-solar-navy text-white font-display font-semibold text-sm px-6 py-3.5 rounded-xl shadow-md transition-all cursor-pointer"
+            <a
+              href="#packages"
+              className="inline-flex items-center justify-center gap-2 bg-solar-amber hover:bg-solar-gold text-solar-deep font-display font-bold text-sm px-6 py-3.5 rounded-xl shadow-md transition-all cursor-pointer"
             >
-              <Zap className="w-4 h-4 text-solar-amber" />
-              <span>Book Free Site Survey</span>
-            </button>
+              <Zap className="w-4 h-4 text-solar-deep" />
+              <span>Explore System Packages</span>
+            </a>
             <a
               href="https://wa.me/923202200884?text=Hello%20Dream%20Solar%2C%20I%20want%20to%20book%20a%20site%20survey%20for%20my%20property."
               target="_blank"
@@ -205,33 +184,36 @@ export default function ServicesPage() {
         }
       />
 
-      {/* Services Grid */}
-      <section className="py-16 md:py-20 px-5 sm:px-6 lg:px-8 bg-solar-alabaster">
+      {/* 2. Unified Turnkey Complete Packages Section */}
+      <TurnkeyPackagesSection packages={packages} />
+
+      {/* 3. Engineering & Specialized Solar Services */}
+      <section id="services" className="py-20 px-5 sm:px-6 lg:px-8 bg-solar-alabaster">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <div className="inline-flex items-center gap-2 text-xs font-bold tracking-wider uppercase text-solar-amber mb-2">
+          <div className="text-center max-w-2xl mx-auto mb-14 space-y-3">
+            <div className="inline-flex items-center gap-2 text-xs font-bold tracking-wider uppercase text-solar-amber">
               <span className="w-5 h-0.5 bg-solar-amber" />
-              <span>What We Do Best</span>
+              <span>Specialized Domains</span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-display font-black text-solar-navy tracking-tight">
-              Solar Solutions For Every Sector
+              Comprehensive Solar Engineering Services
             </h2>
-            <p className="text-solar-muted text-sm sm:text-base mt-2">
-              Explore our core installation domains across residential, commercial, industrial, and agriculture.
+            <p className="text-solar-muted text-sm sm:text-base">
+              Custom-tailored solutions for homeowners, retail plazas, factories, and agricultural farmlands across South Punjab.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {services.map((srv) => {
               const Icon = srv.icon;
               return (
                 <div
                   key={srv.id}
-                  className="bg-white border border-solar-border rounded-2xl overflow-hidden flex flex-col justify-between group hover:border-solar-navy/30 hover:shadow-md transition-all"
+                  className="bg-white border border-solar-navy/10 rounded-3xl overflow-hidden flex flex-col justify-between group hover:border-solar-navy/30 hover:shadow-xl transition-all"
                 >
                   <div>
                     {/* Image Header */}
-                    <div className="relative h-48 w-full overflow-hidden bg-solar-navy/5">
+                    <div className="relative h-52 w-full overflow-hidden bg-solar-navy/5">
                       <Image
                         src={srv.image}
                         alt={srv.title}
@@ -240,13 +222,13 @@ export default function ServicesPage() {
                         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-solar-deep/80 via-transparent to-transparent" />
-                      <div className="absolute top-3 left-3">
-                        <div className="w-10 h-10 rounded-xl bg-solar-deep/90 border border-white/15 flex items-center justify-center backdrop-blur-md shadow-md">
+                      <div className="absolute top-4 left-4">
+                        <div className="w-10 h-10 rounded-2xl bg-solar-deep/90 border border-white/15 flex items-center justify-center backdrop-blur-md shadow-md">
                           <Icon className="w-5 h-5 text-solar-amber" />
                         </div>
                       </div>
                       <div className="absolute bottom-3 right-3">
-                        <span className="bg-solar-deep/90 text-white text-[10px] font-bold py-1 px-2.5 rounded-md backdrop-blur-sm">
+                        <span className="bg-solar-deep/90 text-white text-[10px] font-bold py-1 px-2.5 rounded-full backdrop-blur-sm">
                           {srv.idealFor.split(",")[0]}
                         </span>
                       </div>
@@ -262,7 +244,7 @@ export default function ServicesPage() {
                         {srv.desc}
                       </p>
 
-                      <div className="space-y-2 mb-4">
+                      <div className="space-y-2 mb-4 pt-3 border-t border-solar-navy/5">
                         {srv.features.map((feat) => (
                           <div key={feat} className="flex items-start gap-2 text-xs text-solar-navy">
                             <CheckCircle2 className="w-3.5 h-3.5 text-solar-emerald shrink-0 mt-0.5" />
@@ -278,13 +260,17 @@ export default function ServicesPage() {
                       Best For: <strong className="text-solar-navy">{srv.idealFor}</strong>
                     </div>
 
-                    <button
-                      onClick={() => openModal(srv.title)}
+                    <a
+                      href={`https://wa.me/923202200884?text=${encodeURIComponent(
+                        `Hello Dream Solar Energy, I would like to inquire about your ${srv.title} service.`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="w-full inline-flex items-center justify-center gap-1.5 bg-solar-deep hover:bg-solar-navy text-white text-xs font-display font-bold py-3 rounded-xl transition-all shadow-sm cursor-pointer"
                     >
-                      <span>Inquire About This Service</span>
+                      <span>Inquire on WhatsApp</span>
                       <ArrowRight className="w-3.5 h-3.5 text-solar-amber" />
-                    </button>
+                    </a>
                   </div>
                 </div>
               );
@@ -293,37 +279,35 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      {/* Workflow Process Timeline */}
-      <section className="py-16 md:py-20 px-5 sm:px-6 lg:px-8 bg-solar-subtle border-t border-solar-border">
+      {/* 4. Workflow Process Timeline */}
+      <section className="py-20 px-5 sm:px-6 lg:px-8 bg-white border-t border-solar-navy/10">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center max-w-2xl mx-auto mb-14">
-            <div className="inline-flex items-center gap-2 text-xs font-bold tracking-wider uppercase text-solar-amber mb-2">
+          <div className="text-center max-w-2xl mx-auto mb-16 space-y-3">
+            <div className="inline-flex items-center gap-2 text-xs font-bold tracking-wider uppercase text-solar-amber">
               <span className="w-5 h-0.5 bg-solar-amber" />
               <span>Step-by-Step Execution</span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-display font-black text-solar-navy tracking-tight">
               How We Execute Your Solar Project
             </h2>
-            <p className="text-solar-muted text-sm sm:text-base mt-2">
-              From the first site survey to MEPCO Green Meter activation, our in-house team handles every stage.
+            <p className="text-solar-muted text-sm sm:text-base">
+              From the initial shadow-free roof survey to MEPCO Green Meter activation, our in-house team handles every stage.
             </p>
           </div>
 
-          <div ref={workflowRef}>
-            <ProcessTimeline
-              visible={workflowVisible}
-              steps={workflow.map((item) => ({
-                number: item.step,
-                title: item.title,
-                description: item.desc,
-              }))}
-            />
-          </div>
+          <ProcessTimeline
+            visible={true}
+            steps={workflow.map((item) => ({
+              number: item.step,
+              title: item.title,
+              description: item.desc,
+            }))}
+          />
         </div>
       </section>
 
-      {/* Engineering Standards */}
-      <section className="py-16 md:py-20 px-5 sm:px-6 lg:px-8 bg-solar-deep text-white border-t border-white/10 relative overflow-hidden">
+      {/* 5. Engineering Standards */}
+      <section className="py-20 px-5 sm:px-6 lg:px-8 bg-solar-deep text-white border-t border-white/10 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-96 h-96 bg-solar-amber/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="max-w-7xl mx-auto relative z-10">
@@ -355,7 +339,7 @@ export default function ServicesPage() {
                     desc: "European Schneider / Suntree DC & AC breakers, surge protectors (SPDs), and certified earthing bore pits.",
                   },
                 ].map((item) => (
-                  <div key={item.title} className="flex items-start gap-3 bg-white/5 border border-white/10 rounded-xl p-4">
+                  <div key={item.title} className="flex items-start gap-3 bg-white/5 border border-white/10 rounded-2xl p-4">
                     <ShieldCheck className="w-5 h-5 text-solar-emerald shrink-0 mt-0.5" />
                     <div>
                       <h4 className="text-sm font-display font-bold text-white mb-0.5">{item.title}</h4>
@@ -365,17 +349,19 @@ export default function ServicesPage() {
                 ))}
               </div>
 
-              <button
-                onClick={() => openModal("Site Survey")}
+              <a
+                href="https://wa.me/923202200884?text=Hello%20Dream%20Solar%2C%20I%20want%20to%20book%20a%20site%20survey%20for%20my%20property."
+                target="_blank"
+                rel="noreferrer"
                 className="inline-flex items-center gap-2 bg-solar-amber hover:bg-solar-gold text-solar-deep font-display font-bold text-sm px-6 py-3.5 rounded-xl shadow-md transition-all cursor-pointer"
               >
                 <Zap className="w-4 h-4" />
                 <span>Book Free Technical Survey</span>
-              </button>
+              </a>
             </div>
 
             <div className="lg:col-span-6 flex justify-center">
-              <div className="relative w-full max-w-lg aspect-4/3 rounded-2xl overflow-hidden border border-white/15 shadow-xl">
+              <div className="relative w-full max-w-lg aspect-4/3 rounded-3xl overflow-hidden border border-white/15 shadow-xl">
                 <Image
                   src="/images/turnkey-installation.jpg"
                   alt="Precision engineering standards"
@@ -398,21 +384,21 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      {/* Bottom CTA */}
-      <section className="py-16 px-5 sm:px-6 lg:px-8 bg-white border-t border-solar-border">
+      {/* 6. Bottom CTA */}
+      <section className="py-20 px-5 sm:px-6 lg:px-8 bg-white border-t border-solar-navy/10">
         <div className="max-w-3xl mx-auto text-center">
           <div className="inline-flex items-center gap-2 text-xs font-bold tracking-wider uppercase text-solar-amber mb-3">
             <span className="w-5 h-0.5 bg-solar-amber" />
             <span>Ready for Clean Energy?</span>
           </div>
-          <h2 className="text-3xl font-display font-black text-solar-navy tracking-tight mb-4">
+          <h2 className="text-3xl sm:text-4xl font-display font-black text-solar-navy tracking-tight mb-4">
             Schedule a Free Site Inspection
           </h2>
           <p className="text-solar-muted text-sm sm:text-base max-w-xl mx-auto mb-8 font-sans">
             Our engineers are on the road every day across Vehari, Burewala, Mailsi, and South Punjab. Contact us today to arrange a free, no-obligation roof inspection.
           </p>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
               href="/contact"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-solar-deep hover:bg-solar-navy text-white font-display font-semibold text-sm px-7 py-3.5 rounded-xl shadow-md transition-all"

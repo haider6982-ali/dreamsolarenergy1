@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { X, Send, CheckCircle2 } from "lucide-react";
 import { useQuoteModal } from "@/components/providers/QuoteModalContext";
 import { siteContent } from "@/content/site";
+import { submitLeadInquiry } from "@/app/actions/inquiries";
 
 interface QuoteModalProps {
   isOpen?: boolean;
@@ -53,6 +54,18 @@ export default function QuoteModal(props: QuoteModalProps) {
       `🛒 Solution/Product: ${formData.product}\n` +
       (formData.message ? `💬 Note: ${formData.message}` : "")
     );
+    // Record lead in Supabase in background
+    submitLeadInquiry({
+      source: "quote_modal",
+      customerName: formData.name,
+      phone: formData.phone,
+      area: formData.area,
+      propertyType: formData.propertyType,
+      systemSize: formData.systemSize,
+      monthlyBill: formData.monthlyBill,
+      message: `${formData.product} - ${formData.message}`,
+    }).catch(() => {});
+
     window.open(`https://wa.me/${siteContent.meta.whatsappNumber}?text=${msg}`, "_blank");
     setSubmitted(true);
     setTimeout(() => {

@@ -85,6 +85,7 @@ export default function ContactPage() {
     <div className="bg-solar-alabaster min-h-screen">
       {/* Page Hero */}
       <PageHero
+        variant="architectural"
         crumb="Contact Us"
         eyebrow="Get In Touch"
         title="We Are Ready to Help You"

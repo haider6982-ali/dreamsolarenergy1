@@ -73,6 +73,7 @@ export default function CalculatorPage() {
     <div className="bg-solar-alabaster min-h-screen">
       {/* Page Hero */}
       <PageHero
+        variant="architectural"
         crumb="Solar Calculator"
         eyebrow="Bill & Solar Estimator"
         title="Find Out How Much You Can Save"

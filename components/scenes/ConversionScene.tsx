@@ -52,7 +52,7 @@ export default function ConversionScene() {
     <section
       ref={containerRef}
       id="contact"
-      className="relative pt-28 pb-20 sm:pt-32 sm:pb-28 px-5 sm:px-8 lg:px-12 bg-solar-alabaster border-t border-solar-border overflow-hidden scroll-mt-20"
+      className="relative py-16 sm:py-24 px-5 sm:px-8 lg:px-12 bg-solar-alabaster border-t border-solar-border overflow-hidden scroll-mt-20"
     >
       <div className="max-w-7xl mx-auto">
         {/* Act Header */}

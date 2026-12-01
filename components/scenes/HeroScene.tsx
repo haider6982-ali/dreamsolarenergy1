@@ -127,24 +127,29 @@ export default function HeroScene() {
     <section
       ref={containerRef}
       id="vision"
-      className="relative min-h-screen flex flex-col justify-between pt-28 pb-12 sm:pt-36 sm:pb-16 px-5 sm:px-8 lg:px-12 overflow-hidden bg-solar-alabaster"
+      className="relative min-h-screen flex flex-col justify-between pt-28 pb-12 sm:pt-36 sm:pb-16 px-5 sm:px-8 lg:px-12 overflow-hidden"
+      style={{ background: "linear-gradient(160deg, #f8f6f0 0%, #fdf9f2 40%, #f0f7f4 100%)" }}
     >
-      {/* Visual Anchor: High-contrast solar installation background with rich directional gradient */}
+      {/* Visual Anchor: Rooftop solar installation panorama */}
       <div
         ref={bgImageRef}
         aria-hidden="true"
-        className="absolute inset-0 z-0 pointer-events-none opacity-60 will-change-transform"
+        className="absolute inset-0 z-0 pointer-events-none opacity-55 will-change-transform"
       >
         <Image
-          src="/images/turnkey-installation.jpg"
-          alt="Solar engineering background"
+          src="/images/solar-rooftop-showcase.jpg"
+          alt="Solar rooftop installation"
           fill
           priority
-          className="object-cover object-center sm:object-right"
+          className="object-cover object-center sm:object-top"
           sizes="100vw"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-solar-alabaster via-solar-alabaster/90 to-solar-alabaster/40 sm:to-transparent" />
+        {/* Left-to-right fade so text stays crisp */}
+        <div className="absolute inset-0 bg-gradient-to-r from-solar-alabaster via-solar-alabaster/85 to-solar-alabaster/20 sm:to-transparent" />
+        {/* Bottom vignette */}
         <div className="absolute inset-0 bg-gradient-to-t from-solar-alabaster via-transparent to-transparent" />
+        {/* Subtle amber warm-tone layer */}
+        <div className="absolute inset-0 bg-gradient-to-br from-transparent via-transparent to-solar-amber/5" />
       </div>
 
       {/* Main Hero Content */}
@@ -196,7 +201,7 @@ export default function HeroScene() {
             </Magnetic>
 
             <button
-              onClick={() => scrollTo("#odyssey", { offset: -40 })}
+              onClick={() => scrollTo("#solutions", { offset: -70 })}
               data-cursor="view"
               className="font-sans text-xs sm:text-sm uppercase tracking-wider font-semibold text-solar-navy hover:text-solar-amber px-6 py-4 transition-colors flex items-center gap-2 cursor-pointer group"
             >

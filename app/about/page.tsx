@@ -55,6 +55,7 @@ export default function AboutPage() {
     <div className="bg-solar-alabaster min-h-screen">
       {/* Hero Section */}
       <PageHero
+        variant="split"
         crumb="About Us"
         eyebrow="Who We Are"
         title="Your Trusted Solar Partner in"

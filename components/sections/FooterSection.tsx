@@ -97,8 +97,10 @@ export default function FooterSection() {
               {[
                 ["Home", "/"],
                 ["About Us", "/about"],
-                ["Products & Hardware", "/products"],
-                ["Services & Installations", "/services"],
+                ["Services & Packages", "/services"],
+                ["Products Showroom", "/products"],
+                ["Real Installations", "/projects"],
+                ["Solar Guides & Blog", "/blog"],
                 ["Savings Calculator", "/calculator"],
                 ["Contact Us", "/contact"],
               ].map(([title, url]) => (
@@ -111,48 +113,53 @@ export default function FooterSection() {
             </ul>
           </div>
 
-          {/* Solutions & Packages */}
+          {/* Solutions & Product Categories */}
           <div className="lg:col-span-3">
             <p
               className="font-bold text-sm text-white uppercase tracking-wider mb-4"
               style={{ fontFamily: "var(--font-outfit)" }}
             >
-              Solar Solutions
+              Hardware &amp; Categories
             </p>
-            <ul className="space-y-2.5 text-xs sm:text-sm text-[#EFEDE7]/70">
+            <ul className="space-y-2 text-xs sm:text-sm text-[#EFEDE7]/70">
               <li>
-                <Link href="/products" className="hover:text-[#F7941D] transition-colors">
-                  4 kW Residential Solar System
+                <Link href="/products/category/inverters" className="hover:text-[#F7941D] transition-colors">
+                  Solar Hybrid Inverters (Knox, Fronus)
                 </Link>
               </li>
               <li>
-                <Link href="/products" className="hover:text-[#F7941D] transition-colors">
-                  6 kW &amp; 8 kW Hybrid Solar Systems
+                <Link href="/products/category/batteries" className="hover:text-[#F7941D] transition-colors">
+                  Lithium LiFePO4 Battery Storage
                 </Link>
               </li>
               <li>
-                <Link href="/products" className="hover:text-[#F7941D] transition-colors">
-                  10 kW – 20 kW On-Grid &amp; Net Metering
+                <Link href="/products/category/solar-panels" className="hover:text-[#F7941D] transition-colors">
+                  Tier-1 Solar Panels (Jinko, Longi)
                 </Link>
               </li>
               <li>
-                <Link href="/services" className="hover:text-[#F7941D] transition-colors">
-                  Commercial Shops &amp; Plaza Solar
+                <Link href="/products/category/stoves" className="hover:text-[#F7941D] transition-colors">
+                  Electric Infrared Stoves &amp; Induction
                 </Link>
               </li>
               <li>
-                <Link href="/services" className="hover:text-[#F7941D] transition-colors">
-                  Industrial Factory Solar Plants
+                <Link href="/products/category/geysers" className="hover:text-[#F7941D] transition-colors">
+                  Electric Water Geysers &amp; Instant Taps
                 </Link>
               </li>
               <li>
-                <Link href="/services" className="hover:text-[#F7941D] transition-colors">
-                  Agricultural Solar Tube Wells
+                <Link href="/products/category/heaters" className="hover:text-[#F7941D] transition-colors">
+                  Electric Radiant &amp; Quartz Heaters
                 </Link>
               </li>
               <li>
-                <Link href="/products" className="hover:text-[#F7941D] transition-colors">
-                  Lithium LiFePO4 &amp; Tubular Batteries
+                <Link href="/products/category/solar-vfd" className="hover:text-[#F7941D] transition-colors">
+                  Solar VFD Agricultural Tube Wells
+                </Link>
+              </li>
+              <li>
+                <Link href="/services#packages" className="hover:text-[#F7941D] transition-colors font-bold text-[#F7941D]">
+                  Turnkey Solar Packages &rarr;
                 </Link>
               </li>
             </ul>
