@@ -4,6 +4,8 @@ import { Plus } from "lucide-react";
 import { fetchProducts, fetchCategories } from "@/lib/data/products";
 import ProductManagementTable from "@/components/admin/ProductManagementTable";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminProductsPage() {
   const [products, categories] = await Promise.all([
     fetchProducts(),

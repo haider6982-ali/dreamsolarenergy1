@@ -17,6 +17,8 @@ export interface Product {
   imageFallback: string;
   features: string[];
   description: string;
+  inStock?: boolean;
+  isFeatured?: boolean;
 }
 
 export interface ProductCategory {

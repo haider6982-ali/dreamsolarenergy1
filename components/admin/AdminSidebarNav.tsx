@@ -16,7 +16,11 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
-export default function AdminSidebarNav() {
+interface AdminSidebarNavProps {
+  onNavigate?: () => void;
+}
+
+export default function AdminSidebarNav({ onNavigate }: AdminSidebarNavProps) {
   const pathname = usePathname();
   const router = useRouter();
 
@@ -59,6 +63,7 @@ export default function AdminSidebarNav() {
           <Link
             key={item.href}
             href={item.href}
+            onClick={() => onNavigate?.()}
             className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
               isActive
                 ? "bg-solar-amber text-solar-deep font-bold shadow-sm"
@@ -73,7 +78,10 @@ export default function AdminSidebarNav() {
 
       <div className="pt-4 mt-4 border-t border-white/10">
         <button
-          onClick={handleSignOut}
+          onClick={() => {
+            onNavigate?.();
+            handleSignOut();
+          }}
           className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors cursor-pointer text-left"
         >
           <LogOut className="w-4 h-4" />

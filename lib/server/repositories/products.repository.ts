@@ -33,6 +33,8 @@ function mapProductRow(row: ProductRow): Product {
     imageFallback: row.image_fallback_url || row.image_url,
     features: Array.isArray(row.features) ? (row.features as string[]) : [],
     description: row.description || "",
+    inStock: row.in_stock,
+    isFeatured: row.is_featured,
   };
 }
 
@@ -112,6 +114,9 @@ export async function findAllProducts(): Promise<Product[]> {
   }
 }
 
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export async function findProductBySlug(slug: string): Promise<Product | undefined> {
   try {
     const supabase = getReadClient(false);
@@ -119,10 +124,11 @@ export async function findProductBySlug(slug: string): Promise<Product | undefin
       return fallbackProducts.find((p) => p.slug === slug || p.id === slug);
     }
 
+    const queryColumn = UUID_REGEX.test(slug) ? "id" : "slug";
     const { data, error } = await (supabase.from("products") as any)
       .select("*")
-      .or(`slug.eq.${slug},id.eq.${slug}`)
-      .single();
+      .eq(queryColumn, slug)
+      .maybeSingle();
 
     if (error || !data) {
       return fallbackProducts.find((p) => p.slug === slug || p.id === slug);
@@ -276,6 +282,59 @@ export async function deleteCategoryById(id: string): Promise<{ error?: string }
   const { error } = await (supabase.from("categories") as any)
     .delete()
     .eq("id", id);
+
+  return error ? { error: error.message } : {};
+}
+
+export interface PackageWriteInput {
+  packageKey: string;
+  name: string;
+  type: string;
+  idealFor: string | null;
+  unitsMonthly: string | null;
+  billSavings: string | null;
+  priceEstimate: string | null;
+  loads: string[];
+  hardware: string[];
+  warranty: string | null;
+  badge: string | null;
+  imageUrl: string;
+  whatsappMessage: string | null;
+}
+
+export async function upsertPackage(
+  input: PackageWriteInput
+): Promise<{ error?: string }> {
+  const supabase = createAdminClient();
+  const { error } = await (supabase.from("solar_packages") as any).upsert(
+    {
+      package_key: input.packageKey,
+      name: input.name,
+      type: input.type,
+      ideal_for: input.idealFor,
+      units_monthly: input.unitsMonthly,
+      bill_savings: input.billSavings,
+      price_estimate: input.priceEstimate,
+      loads: input.loads,
+      hardware: input.hardware,
+      warranty: input.warranty,
+      badge: input.badge,
+      image_url: input.imageUrl,
+      whatsapp_message: input.whatsappMessage,
+    },
+    { onConflict: "package_key" }
+  );
+
+  return error ? { error: error.message } : {};
+}
+
+export async function deletePackageByKey(
+  packageKey: string
+): Promise<{ error?: string }> {
+  const supabase = createAdminClient();
+  const { error } = await (supabase.from("solar_packages") as any)
+    .delete()
+    .eq("package_key", packageKey);
 
   return error ? { error: error.message } : {};
 }

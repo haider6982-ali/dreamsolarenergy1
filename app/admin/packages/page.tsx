@@ -2,6 +2,8 @@ import React from "react";
 import { fetchPackages } from "@/lib/data/products";
 import PackagesManager from "@/components/admin/PackagesManager";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminPackagesPage() {
   const packages = await fetchPackages();
 

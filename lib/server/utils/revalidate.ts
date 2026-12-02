@@ -50,3 +50,10 @@ export function revalidateProjects(slug?: string) {
     revalidatePath(`/projects/${slug}`);
   }
 }
+
+export function revalidatePackages() {
+  revalidatePath("/services");
+  revalidatePath("/admin/packages");
+  revalidatePath("/admin");
+  revalidatePath("/");
+}

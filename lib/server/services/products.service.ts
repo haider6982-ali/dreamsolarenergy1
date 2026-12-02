@@ -1,5 +1,6 @@
 import {
   deleteCategoryById,
+  deletePackageByKey,
   deleteProductById,
   findAllCategories,
   findAllPackages,
@@ -9,6 +10,7 @@ import {
   insertProduct,
   updateProductById,
   updateProductStockById,
+  upsertPackage,
   type ProductWriteInput,
 } from "@/lib/server/repositories/products.repository";
 import { DEFAULT_PRODUCT_IMAGE } from "@/lib/server/repositories/constants";
@@ -19,7 +21,10 @@ import {
   parseStringList,
 } from "@/lib/server/utils/parsers";
 import { fail, ok } from "@/lib/server/utils/responses";
-import { revalidateCatalog } from "@/lib/server/utils/revalidate";
+import {
+  revalidateCatalog,
+  revalidatePackages,
+} from "@/lib/server/utils/revalidate";
 import { resolveSlug } from "@/lib/server/utils/slug";
 import { verifyAdminSession } from "./auth.service";
 
@@ -152,5 +157,56 @@ export async function removeCategory(id: string) {
     return ok();
   } catch (err) {
     return fail(err, "Failed to delete category");
+  }
+}
+
+export async function savePackage(formData: FormData) {
+  const authError = await verifyAdminSession();
+  if (authError) return fail(authError);
+
+  try {
+    const name = getFormString(formData, "name");
+    if (!name) return fail("Package name is required.");
+
+    const existingKey = getFormString(formData, "packageKey");
+    const packageKey = existingKey || `pkg-${resolveSlug("", name)}`;
+
+    const res = await upsertPackage({
+      packageKey,
+      name,
+      type: getFormString(formData, "type", "Hybrid Solar System"),
+      idealFor: getFormNullableString(formData, "idealFor"),
+      unitsMonthly: getFormNullableString(formData, "unitsMonthly"),
+      billSavings: getFormNullableString(formData, "billSavings"),
+      priceEstimate: getFormNullableString(formData, "priceEstimate"),
+      loads: parseStringList(formData.get("loads")),
+      hardware: parseStringList(formData.get("hardware")),
+      warranty: getFormNullableString(formData, "warranty"),
+      badge: getFormNullableString(formData, "badge"),
+      imageUrl: getFormString(formData, "imageUrl", "/images/pkg-6kw-rooftop.jpg"),
+      whatsappMessage: getFormNullableString(formData, "whatsappMessage"),
+    });
+
+    if (res.error) return fail(res.error, "Failed to save solar package");
+
+    revalidatePackages();
+    return ok({ packageKey });
+  } catch (err) {
+    return fail(err, "Failed to save solar package");
+  }
+}
+
+export async function removePackage(packageKey: string) {
+  const authError = await verifyAdminSession();
+  if (authError) return fail(authError);
+
+  try {
+    const res = await deletePackageByKey(packageKey);
+    if (res.error) return fail(res.error);
+
+    revalidatePackages();
+    return ok();
+  } catch (err) {
+    return fail(err, "Failed to delete solar package");
   }
 }

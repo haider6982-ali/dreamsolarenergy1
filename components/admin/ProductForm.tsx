@@ -51,10 +51,10 @@ export default function ProductForm({
     initialProduct?.description || ""
   );
   const [inStock, setInStock] = useState(
-    (initialProduct as any)?.in_stock !== false
+    initialProduct?.inStock ?? (initialProduct as any)?.in_stock ?? true
   );
   const [isFeatured, setIsFeatured] = useState(
-    (initialProduct as any)?.is_featured || false
+    initialProduct?.isFeatured ?? (initialProduct as any)?.is_featured ?? false
   );
 
   const [features, setFeatures] = useState<string[]>(

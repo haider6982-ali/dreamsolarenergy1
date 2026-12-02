@@ -19,6 +19,8 @@ import ProcessTimeline from "@/components/ui/ProcessTimeline";
 import TurnkeyPackagesSection from "@/components/sections/TurnkeyPackagesSection";
 import { fetchPackages } from "@/lib/data/products";
 
+export const dynamic = "force-dynamic";
+
 export default async function ServicesPage() {
   const packages = await fetchPackages();
 

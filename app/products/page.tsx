@@ -5,6 +5,8 @@ import { MessageSquare } from "lucide-react";
 import CategoryProductsFilterable from "@/components/sections/CategoryProductsFilterable";
 import { fetchProducts, fetchCategories } from "@/lib/data/products";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Solar Inverters, Batteries & Energy Appliances | Dream Solar Energy",
   description:

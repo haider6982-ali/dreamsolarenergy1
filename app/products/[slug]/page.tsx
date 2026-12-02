@@ -11,19 +11,13 @@ import {
   Award,
 } from "lucide-react";
 import {
-  fetchProducts,
   fetchProductBySlug,
   fetchRelatedProducts,
 } from "@/lib/data/products";
 import ProductDetailActions from "@/components/ui/ProductDetailActions";
 import ProductCard from "@/components/ui/ProductCard";
 
-export async function generateStaticParams() {
-  const products = await fetchProducts();
-  return products.map((product) => ({
-    slug: product.slug,
-  }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -202,10 +196,16 @@ export default async function ProductDetailPage({
                   </div>
 
                   <div className="flex flex-col items-end">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold rounded-full">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                      In Stock (Vehari Showroom)
-                    </span>
+                    {product.inStock !== false ? (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold rounded-full">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                        In Stock (Vehari Showroom)
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold rounded-full">
+                        Out of Stock (Check WhatsApp)
+                      </span>
+                    )}
                     <span className="text-[11px] text-solar-muted font-medium mt-1">
                       Warranty: {product.warranty}
                     </span>

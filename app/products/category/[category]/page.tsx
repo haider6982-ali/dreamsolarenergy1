@@ -6,12 +6,7 @@ import { MessageSquare } from "lucide-react";
 import { fetchCategories, fetchProducts } from "@/lib/data/products";
 import CategoryProductsFilterable from "@/components/sections/CategoryProductsFilterable";
 
-export async function generateStaticParams() {
-  const categories = await fetchCategories();
-  return categories.map((c) => ({
-    category: c.slug,
-  }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
