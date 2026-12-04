@@ -621,8 +621,8 @@
       "price": "Rs. 24,500 / panel",
       "badge": "World #1 Seller",
       "warranty": "25-Year Product & 30-Year Performance Warranty",
-      "image": "/images/tier1-solar-panels.jpg",
-      "imageFallback": "/images/tier1-solar-panels.jpg",
+      "image": "/images/products/panels/jinko-solar-tiger-neo-585w.webp",
+      "imageFallback": "/images/products/panels/jinko-solar-tiger-neo-585w.jpg",
       "features": [
         "N-Type TOPCon cells generate up to 15% more power in hot 50°C climates",
         "Bifacial generation harvests rear-side reflected light from white roofs",
@@ -643,8 +643,8 @@
       "price": "Rs. 24,000 / panel",
       "badge": "High Efficiency",
       "warranty": "25-Year Official Performance Warranty",
-      "image": "/images/tier1-solar-panels.jpg",
-      "imageFallback": "/images/tier1-solar-panels.jpg",
+      "image": "/images/products/panels/longi-himo-6-explorer-585w.webp",
+      "imageFallback": "/images/products/panels/longi-himo-6-explorer-585w.jpg",
       "features": [
         "Busbar-free front design absorbs maximum direct and diffuse sunlight",
         "Superior low-light performance on overcast and winter days",
@@ -665,8 +665,8 @@
       "price": "Rs. 23,500 / panel",
       "badge": "Heavy Duty Build",
       "warranty": "30-Year Performance Warranty",
-      "image": "/images/tier1-solar-panels.jpg",
-      "imageFallback": "/images/tier1-solar-panels.jpg",
+      "image": "/images/products/panels/ja-solar-deepblue-4-pro-580w.webp",
+      "imageFallback": "/images/products/panels/ja-solar-deepblue-4-pro-580w.jpg",
       "features": [
         "Dual-glass construction provides superior resistance to humidity and salt",
         "Near-zero PID (Potential Induced Degradation) ensures zero performance decay",

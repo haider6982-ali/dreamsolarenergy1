@@ -92,7 +92,7 @@ async function runSeed() {
     if (fs.existsSync(localImgPath)) {
       const fileBuffer = fs.readFileSync(localImgPath);
       const ext = path.extname(localImgPath);
-      const storageKey = `catalog/${prod.slug}${ext}`;
+      const storageKey = `catalog/studio-${prod.slug}${ext}`;
 
       const { data: uploadData, error: upErr } = await supabase.storage
         .from("product-images")
