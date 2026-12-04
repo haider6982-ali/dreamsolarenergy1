@@ -332,7 +332,7 @@ export default function Navbar() {
                 pathname.startsWith("/projects") ? "text-solar-amber" : "text-solar-navy"
               }`}
             >
-              Real Projects
+              Our Projects
             </Link>
             <Link
               href="/blog"

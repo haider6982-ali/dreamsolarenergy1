@@ -38,7 +38,7 @@ const STATUS_INTRO: Record<string, string> = {
   delivered:
     "Your *Dream Solar Energy* order has been marked as *DELIVERED*. Thank you for choosing us!",
   cancelled:
-    "Your *Dream Solar Energy* order has been *CANCELLED*. Please reply here if you need any assistance or wish to reorder.",
+    "We sincerely apologize for the inconvenience. Unfortunately, the product in your order is currently *out of stock / unavailable* right now, so we have had to cancel this order for the moment. Please rest assured — as soon as this product is back in stock, we will update you right here on WhatsApp.",
   pending:
     "Thank you for your order with *Dream Solar Energy*. Here is your current order summary:",
 };

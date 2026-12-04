@@ -79,16 +79,16 @@ export default function PageHero({
             </div>
 
             {stats && stats.length > 0 && (
-              <div className="lg:col-span-4 grid grid-cols-3 lg:grid-cols-1 gap-3">
+              <div className="lg:col-span-4 grid grid-cols-3 lg:grid-cols-1 gap-2 sm:gap-3">
                 {stats.map((s) => (
                   <div
                     key={s.label}
-                    className="bg-white/5 border border-white/10 rounded-2xl px-4 py-3 flex items-baseline justify-between gap-2 backdrop-blur-xs"
+                    className="bg-white/5 border border-white/10 rounded-2xl px-2.5 py-3 sm:px-4 sm:py-3.5 flex flex-col items-center text-center lg:flex-row lg:items-baseline lg:justify-between lg:text-left gap-1 lg:gap-3 backdrop-blur-xs min-w-0"
                   >
-                    <span className="font-display font-black text-lg sm:text-xl text-solar-amber">
+                    <span className="font-display font-black text-base sm:text-xl text-solar-amber whitespace-nowrap">
                       {s.value}
                     </span>
-                    <span className="text-[11px] uppercase tracking-wider text-slate-300 font-semibold text-right">
+                    <span className="text-[10px] sm:text-[11px] uppercase tracking-wide text-slate-300 font-semibold leading-tight lg:text-right">
                       {s.label}
                     </span>
                   </div>
@@ -98,7 +98,7 @@ export default function PageHero({
           </div>
 
           {actions && (
-            <div className="flex flex-wrap items-center gap-3 mt-8 pt-6 border-t border-white/10">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 mt-7 pt-6 border-t border-white/10">
               {actions}
             </div>
           )}
@@ -217,7 +217,7 @@ export default function PageHero({
               </div>
 
               {actions && (
-                <div className="flex flex-wrap items-center gap-3 pt-2">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-2">
                   {actions}
                 </div>
               )}
@@ -228,12 +228,12 @@ export default function PageHero({
                 {stats.map((s) => (
                   <div
                     key={s.label}
-                    className="bg-white border border-solar-border rounded-2xl p-4 shadow-2xs"
+                    className="bg-white border border-solar-border rounded-2xl p-3.5 sm:p-4 shadow-2xs min-w-0"
                   >
-                    <p className="text-2xl font-display font-black text-solar-navy">
+                    <p className="text-xl sm:text-2xl font-display font-black text-solar-navy">
                       {s.value}
                     </p>
-                    <p className="text-[11px] uppercase tracking-wider text-solar-muted font-semibold mt-1">
+                    <p className="text-[10px] sm:text-[11px] uppercase tracking-wider text-solar-muted font-semibold mt-1 leading-tight">
                       {s.label}
                     </p>
                   </div>

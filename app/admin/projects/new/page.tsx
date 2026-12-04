@@ -15,7 +15,7 @@ export default function AdminNewProjectPage() {
         </Link>
         <div>
           <h1 className="font-display font-black text-2xl text-solar-navy tracking-tight">
-            Add Real Installation Project
+            Add to Our Projects
           </h1>
           <p className="text-xs text-solar-muted mt-0.5">
             Publish photos, system capacity, and technical hardware specifications to your portfolio.

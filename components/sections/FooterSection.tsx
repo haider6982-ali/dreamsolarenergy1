@@ -99,7 +99,7 @@ export default function FooterSection() {
                 ["About Us", "/about"],
                 ["Services & Packages", "/services"],
                 ["Products Showroom", "/products"],
-                ["Real Installations", "/projects"],
+                ["Our Projects", "/projects"],
                 ["Solar Guides & Blog", "/blog"],
                 ["Savings Calculator", "/calculator"],
                 ["Contact Us", "/contact"],

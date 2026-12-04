@@ -46,7 +46,7 @@ export default function AdminSidebarNav({ onNavigate }: AdminSidebarNavProps) {
     { label: "All Products", href: "/admin/products", icon: Package, exact: false },
     { label: "Categories", href: "/admin/categories", icon: FolderTree, exact: false },
     { label: "Solar Packages", href: "/admin/packages", icon: Zap, exact: false },
-    { label: "Real Projects", href: "/admin/projects", icon: Layers, exact: false },
+    { label: "Our Projects", href: "/admin/projects", icon: Layers, exact: false },
     { label: "Solar Blog", href: "/admin/blogs", icon: BookOpen, exact: false },
     { label: "Inquiries", href: "/admin/inquiries", icon: Inbox, exact: false },
   ];

@@ -10,7 +10,6 @@ import {
   Calendar,
   MapPin,
   Search,
-  Filter,
   CheckCircle2,
   Clock,
   Truck,
@@ -21,6 +20,7 @@ import {
   ExternalLink,
   Copy,
   Check,
+  XCircle,
 } from "lucide-react";
 import {
   updateOrderStatusAction,
@@ -109,6 +109,14 @@ export default function OrdersManager({ initialOrders }: OrdersManagerProps) {
     useState<WhatsAppReadyState | null>(null);
   const [copiedMsg, setCopiedMsg] = useState(false);
 
+  const pendingCount = orders.filter((o) => o.order_status === "pending").length;
+  const activeCount = orders.filter((o) =>
+    ["confirmed", "processing", "dispatched"].includes(o.order_status)
+  ).length;
+  const deliveredCount = orders.filter(
+    (o) => o.order_status === "delivered"
+  ).length;
+
   const filteredOrders = orders.filter((ord) => {
     const matchesStatus =
       statusFilter === "all" || ord.order_status === statusFilter;
@@ -126,12 +134,20 @@ export default function OrdersManager({ initialOrders }: OrdersManagerProps) {
     const targetOrder = orders.find((o) => o.id === id);
     if (!targetOrder) return;
 
+    if (
+      newStatus === "cancelled" &&
+      !confirm(
+        `Cancel order #${targetOrder.order_number} due to product unavailability and send out-of-stock apology on WhatsApp to ${targetOrder.customer_name}?`
+      )
+    ) {
+      return;
+    }
+
     const shouldNotify =
       autoOpenWhatsApp &&
       AUTO_NOTIFY_STATUSES.has(newStatus) &&
       Boolean(formatWhatsAppPhone(targetOrder.phone));
 
-    // Open blank tab synchronously inside user gesture so browser does not block popup
     const popupWindow = shouldNotify
       ? window.open("about:blank", "_blank")
       : null;
@@ -205,8 +221,97 @@ export default function OrdersManager({ initialOrders }: OrdersManagerProps) {
 
   return (
     <div className="space-y-6">
-      {/* Search, Filter & Auto-WhatsApp Toggle Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-solar-navy/10 shadow-xs space-y-3">
+      {/* Quick Summary Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <button
+          type="button"
+          onClick={() => setStatusFilter("all")}
+          className={`text-left p-4 rounded-2xl border transition-all cursor-pointer ${
+            statusFilter === "all"
+              ? "bg-solar-navy text-white border-solar-navy shadow-sm"
+              : "bg-white text-solar-navy border-solar-border hover:border-solar-navy/30"
+          }`}
+        >
+          <span
+            className={`text-[11px] font-bold uppercase tracking-wider block ${
+              statusFilter === "all" ? "text-white/70" : "text-solar-muted"
+            }`}
+          >
+            All Orders
+          </span>
+          <span className="font-display font-black text-2xl mt-1 block">
+            {orders.length}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setStatusFilter("pending")}
+          className={`text-left p-4 rounded-2xl border transition-all cursor-pointer ${
+            statusFilter === "pending"
+              ? "bg-amber-500 text-solar-deep border-amber-500 shadow-sm"
+              : "bg-white text-solar-navy border-solar-border hover:border-amber-300"
+          }`}
+        >
+          <span
+            className={`text-[11px] font-bold uppercase tracking-wider block ${
+              statusFilter === "pending" ? "text-solar-deep/80" : "text-amber-700"
+            }`}
+          >
+            Needs Action (Pending)
+          </span>
+          <span className="font-display font-black text-2xl mt-1 block">
+            {pendingCount}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setStatusFilter("confirmed")}
+          className={`text-left p-4 rounded-2xl border transition-all cursor-pointer ${
+            statusFilter === "confirmed"
+              ? "bg-blue-600 text-white border-blue-600 shadow-sm"
+              : "bg-white text-solar-navy border-solar-border hover:border-blue-300"
+          }`}
+        >
+          <span
+            className={`text-[11px] font-bold uppercase tracking-wider block ${
+              statusFilter === "confirmed" ? "text-white/80" : "text-blue-700"
+            }`}
+          >
+            Confirmed / Active
+          </span>
+          <span className="font-display font-black text-2xl mt-1 block">
+            {activeCount}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setStatusFilter("delivered")}
+          className={`text-left p-4 rounded-2xl border transition-all cursor-pointer ${
+            statusFilter === "delivered"
+              ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
+              : "bg-white text-solar-navy border-solar-border hover:border-emerald-300"
+          }`}
+        >
+          <span
+            className={`text-[11px] font-bold uppercase tracking-wider block ${
+              statusFilter === "delivered"
+                ? "text-white/80"
+                : "text-emerald-700"
+            }`}
+          >
+            Delivered
+          </span>
+          <span className="font-display font-black text-2xl mt-1 block">
+            {deliveredCount}
+          </span>
+        </button>
+      </div>
+
+      {/* Search, Filter & Auto-WhatsApp Toggle */}
+      <div className="bg-white p-4 rounded-2xl border border-solar-border shadow-2xs space-y-3">
         <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-solar-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -215,26 +320,25 @@ export default function OrdersManager({ initialOrders }: OrdersManagerProps) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by Order #, Customer Name, Phone, or City..."
-              className="w-full pl-9 pr-3.5 py-2 text-xs rounded-xl border border-solar-navy/15 focus:outline-hidden focus:border-solar-navy text-solar-navy"
+              className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm rounded-xl bg-solar-alabaster border border-solar-border focus:outline-hidden focus:border-solar-navy text-solar-navy"
             />
           </div>
 
-          <label className="inline-flex items-center gap-2.5 bg-emerald-50 border border-emerald-200 px-3.5 py-2 rounded-xl cursor-pointer select-none shrink-0">
+          <label className="inline-flex items-center gap-2.5 bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 rounded-xl cursor-pointer select-none shrink-0">
             <input
               type="checkbox"
               checked={autoOpenWhatsApp}
               onChange={(e) => setAutoOpenWhatsApp(e.target.checked)}
-              className="accent-emerald-600 w-3.5 h-3.5 cursor-pointer"
+              className="accent-emerald-600 w-4 h-4 cursor-pointer"
             />
-            <MessageSquare className="w-3.5 h-3.5 text-emerald-700" />
+            <MessageSquare className="w-4 h-4 text-emerald-700" />
             <span className="text-xs font-semibold text-emerald-900">
-              Auto-open customer WhatsApp on confirm / status update
+              Auto-open customer WhatsApp on Confirm / Cancel
             </span>
           </label>
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
-          <Filter className="w-3.5 h-3.5 text-solar-muted shrink-0 ml-1" />
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
           {[
             "all",
             "pending",
@@ -242,18 +346,20 @@ export default function OrdersManager({ initialOrders }: OrdersManagerProps) {
             "processing",
             "dispatched",
             "delivered",
+            "cancelled",
           ].map((st) => (
             <button
               key={st}
+              type="button"
               onClick={() => setStatusFilter(st)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                 statusFilter === st
                   ? "bg-solar-navy text-white shadow-xs"
-                  : "bg-solar-navy/5 text-solar-navy hover:bg-solar-navy/10"
+                  : "bg-solar-subtle text-solar-navy hover:bg-solar-border/70"
               }`}
             >
               {st === "all"
-                ? `All Orders (${orders.length})`
+                ? `All (${orders.length})`
                 : `${STATUS_CONFIG[st]?.label || st} (${
                     orders.filter((o) => o.order_status === st).length
                   })`}
@@ -262,14 +368,28 @@ export default function OrdersManager({ initialOrders }: OrdersManagerProps) {
         </div>
       </div>
 
-      {/* WhatsApp Dispatch / Confirmation Ready Banner */}
+      {/* WhatsApp Dispatch / Confirmation / Out-of-Stock Cancel Ready Banner */}
       {whatsappBanner && (
-        <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div
+          className={`border rounded-2xl p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+            whatsappBanner.status === "cancelled"
+              ? "bg-amber-50 border-amber-300"
+              : "bg-emerald-50 border-emerald-200"
+          }`}
+        >
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 bg-emerald-600 text-white text-[10px] font-bold uppercase px-2 py-0.5 rounded-full">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span
+                className={`inline-flex items-center gap-1 text-white text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full ${
+                  whatsappBanner.status === "cancelled"
+                    ? "bg-red-600"
+                    : "bg-emerald-600"
+                }`}
+              >
                 <MessageSquare className="w-3 h-3" />
-                WhatsApp Ready
+                {whatsappBanner.status === "cancelled"
+                  ? "Out-of-Stock Apology Ready"
+                  : "WhatsApp Ready"}
               </span>
               <span className="text-xs font-bold text-solar-navy">
                 Order #{whatsappBanner.orderNumber} marked as{" "}
@@ -277,10 +397,10 @@ export default function OrdersManager({ initialOrders }: OrdersManagerProps) {
                 {whatsappBanner.customerName}
               </span>
             </div>
-            <p className="text-[11px] text-emerald-900/80">
+            <p className="text-xs text-solar-navy/80">
               {whatsappBanner.popupBlocked
-                ? "Your browser blocked the automatic WhatsApp tab. Click below to open the pre-filled chat:"
-                : "Customer WhatsApp chat opened with full order details. You can also reopen or copy the message below:"}
+                ? "Your browser blocked the automatic tab. Click below to open WhatsApp with the pre-filled message:"
+                : "WhatsApp chat opened with the automated message. You can also reopen or copy it below:"}
             </p>
           </div>
 
@@ -299,7 +419,7 @@ export default function OrdersManager({ initialOrders }: OrdersManagerProps) {
             <button
               type="button"
               onClick={() => handleCopyMessage(whatsappBanner.message)}
-              className="inline-flex items-center gap-1.5 bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-semibold px-3 py-2 rounded-xl transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 bg-white hover:bg-solar-subtle text-solar-navy border border-solar-border text-xs font-semibold px-3 py-2 rounded-xl transition-colors cursor-pointer"
             >
               {copiedMsg ? (
                 <>
@@ -309,7 +429,7 @@ export default function OrdersManager({ initialOrders }: OrdersManagerProps) {
               ) : (
                 <>
                   <Copy className="w-3.5 h-3.5" />
-                  <span>Copy Message</span>
+                  <span>Copy Text</span>
                 </>
               )}
             </button>
@@ -318,7 +438,7 @@ export default function OrdersManager({ initialOrders }: OrdersManagerProps) {
               type="button"
               onClick={() => setWhatsappBanner(null)}
               title="Dismiss"
-              className="p-2 text-emerald-800/70 hover:text-emerald-950 hover:bg-emerald-100 rounded-lg cursor-pointer"
+              className="p-2 text-solar-muted hover:text-solar-navy hover:bg-black/5 rounded-lg cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -326,9 +446,9 @@ export default function OrdersManager({ initialOrders }: OrdersManagerProps) {
         </div>
       )}
 
-      {/* Main Orders Table */}
+      {/* Clean, Spacious Orders List */}
       {filteredOrders.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-dashed border-solar-navy/20 p-12 text-center space-y-3">
+        <div className="bg-white rounded-3xl border border-dashed border-solar-border p-12 text-center space-y-3">
           <ShoppingBag className="w-10 h-10 text-solar-muted mx-auto stroke-1" />
           <h3 className="font-display font-bold text-base text-solar-navy">
             No customer orders found
@@ -336,189 +456,255 @@ export default function OrdersManager({ initialOrders }: OrdersManagerProps) {
           <p className="text-xs text-solar-muted max-w-sm mx-auto">
             {search || statusFilter !== "all"
               ? "No orders match your filter criteria."
-              : "When customers check out through the shopping cart, their orders will appear here in real-time."}
+              : "When customers place orders through the cart, they will appear here cleanly."}
           </p>
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-solar-navy/10 shadow-xs overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-solar-navy/5 border-b border-solar-navy/10 text-solar-muted uppercase font-bold text-[10px] tracking-wider">
-                <tr>
-                  <th className="py-3 px-4">Order #</th>
-                  <th className="py-3 px-4">Customer</th>
-                  <th className="py-3 px-4">Destination</th>
-                  <th className="py-3 px-4">Items / Total</th>
-                  <th className="py-3 px-4">Payment</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4">Date</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-solar-navy/5">
-                {filteredOrders.map((ord) => {
-                  const statusInfo = STATUS_CONFIG[ord.order_status] || {
-                    label: ord.order_status,
-                    bg: "bg-gray-100",
-                    text: "text-gray-700",
-                    icon: Clock,
-                  };
-                  const StatusIcon = statusInfo.icon;
-                  const isUpdating = updatingId === ord.id;
-                  const itemsList = Array.isArray(ord.items) ? ord.items : [];
-                  const waUrl = buildOrderWhatsAppUrl(ord);
+        <div className="space-y-4">
+          {filteredOrders.map((ord) => {
+            const statusInfo = STATUS_CONFIG[ord.order_status] || {
+              label: ord.order_status,
+              bg: "bg-gray-100 border-gray-200",
+              text: "text-gray-700",
+              icon: Clock,
+            };
+            const StatusIcon = statusInfo.icon;
+            const isUpdating = updatingId === ord.id;
+            const itemsList = Array.isArray(ord.items)
+              ? (ord.items as any[])
+              : [];
+            const waUrl = buildOrderWhatsAppUrl(ord);
 
-                  return (
-                    <tr
-                      key={ord.id}
-                      className="hover:bg-solar-navy/[0.02] transition-colors"
+            return (
+              <div
+                key={ord.id}
+                className="bg-white border border-solar-border rounded-2xl p-4 sm:p-5 shadow-2xs hover:border-solar-navy/25 transition-all space-y-4"
+              >
+                {/* Card Top Header */}
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-solar-border/70">
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <span className="font-mono font-black text-xs sm:text-sm text-solar-deep bg-solar-amber/25 px-2.5 py-1 rounded-lg">
+                      #{ord.order_number}
+                    </span>
+
+                    <span className="text-[11px] font-bold uppercase tracking-wider bg-solar-subtle text-solar-navy px-2.5 py-1 rounded-lg">
+                      {ord.payment_method.replace(/_/g, " ")}
+                    </span>
+
+                    <span className="inline-flex items-center gap-1 text-xs text-solar-muted">
+                      <Calendar className="w-3.5 h-3.5" />
+                      {new Date(ord.created_at).toLocaleDateString("en-GB", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </span>
+                  </div>
+
+                  {/* Status Pill Dropdown */}
+                  <div className="inline-flex items-center gap-2">
+                    <StatusIcon className={`w-4 h-4 ${statusInfo.text}`} />
+                    <select
+                      disabled={isUpdating}
+                      value={ord.order_status}
+                      onChange={(e) =>
+                        handleStatusChange(ord.id, e.target.value)
+                      }
+                      className={`text-xs font-bold px-3 py-1.5 rounded-xl border cursor-pointer focus:outline-hidden ${statusInfo.bg} ${statusInfo.text}`}
                     >
-                      {/* Order Number */}
-                      <td className="py-3.5 px-4 align-top whitespace-nowrap">
-                        <span className="font-mono font-bold text-xs text-solar-deep bg-solar-amber/20 px-2 py-1 rounded-lg">
-                          {ord.order_number}
+                      <option value="pending">Pending</option>
+                      <option value="confirmed">Confirmed</option>
+                      <option value="processing">Processing</option>
+                      <option value="dispatched">Dispatched</option>
+                      <option value="delivered">Delivered</option>
+                      <option value="cancelled">Cancelled (Out of Stock)</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Card Body: Customer Info + Ordered Items */}
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+                  {/* Customer & Delivery Details */}
+                  <div className="md:col-span-5 space-y-2">
+                    <div>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-solar-muted block">
+                        Customer
+                      </span>
+                      <p className="font-display font-bold text-sm sm:text-base text-solar-navy">
+                        {ord.customer_name}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-solar-navy">
+                      <a
+                        href={`tel:${ord.phone}`}
+                        className="inline-flex items-center gap-1.5 font-mono font-semibold text-blue-700 hover:underline"
+                      >
+                        <Phone className="w-3.5 h-3.5 text-solar-emerald" />
+                        <span>{ord.phone}</span>
+                      </a>
+                    </div>
+
+                    <div className="text-xs text-solar-muted flex items-start gap-1.5 leading-relaxed">
+                      <MapPin className="w-3.5 h-3.5 text-solar-amber shrink-0 mt-0.5" />
+                      <span>
+                        <strong className="text-solar-navy">{ord.city}:</strong>{" "}
+                        {ord.address}
+                      </span>
+                    </div>
+
+                    {ord.customer_notes && (
+                      <div className="p-2.5 rounded-xl bg-solar-alabaster border border-solar-border text-xs text-solar-navy/90">
+                        <span className="font-bold text-[10px] uppercase text-solar-muted block mb-0.5">
+                          Customer Note
                         </span>
-                      </td>
+                        &ldquo;{ord.customer_notes}&rdquo;
+                      </div>
+                    )}
+                  </div>
 
-                      {/* Customer Info */}
-                      <td className="py-3.5 px-4 align-top">
-                        <div className="font-bold text-solar-navy text-xs">
-                          {ord.customer_name}
-                        </div>
-                        <div className="text-solar-muted flex items-center gap-1 mt-0.5 font-mono text-[11px]">
-                          <Phone className="w-3 h-3 text-solar-emerald shrink-0" />
-                          <span>{ord.phone}</span>
-                        </div>
-                      </td>
+                  {/* Ordered Items & Total Summary */}
+                  <div className="md:col-span-7 bg-solar-alabaster/80 border border-solar-border rounded-2xl p-3.5 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-solar-muted">
+                        Ordered Items ({itemsList.length})
+                      </span>
+                      <span className="font-display font-black text-sm sm:text-base text-solar-emerald">
+                        {ord.total_amount}
+                      </span>
+                    </div>
 
-                      {/* City & Address */}
-                      <td className="py-3.5 px-4 align-top max-w-[180px]">
-                        <div className="text-xs font-semibold text-solar-navy flex items-center gap-1">
-                          <MapPin className="w-3 h-3 text-solar-amber shrink-0" />
-                          <span>{ord.city}</span>
-                        </div>
-                        <p className="text-[11px] text-solar-muted line-clamp-1 mt-0.5">
-                          {ord.address}
-                        </p>
-                      </td>
-
-                      {/* Items & Amount */}
-                      <td className="py-3.5 px-4 align-top whitespace-nowrap">
-                        <button
-                          onClick={() => setViewingOrder(ord)}
-                          className="font-bold text-solar-navy hover:text-solar-amber inline-flex items-center gap-1 cursor-pointer"
+                    <div className="space-y-2 divide-y divide-solar-border/60">
+                      {itemsList.slice(0, 3).map((item, idx) => (
+                        <div
+                          key={idx}
+                          className="flex items-center justify-between gap-3 pt-2 first:pt-0 text-xs"
                         >
-                          <span>{itemsList.length} items</span>
-                          <Eye className="w-3 h-3 text-solar-muted" />
-                        </button>
-                        <div className="font-mono text-xs font-bold text-solar-emerald mt-0.5">
-                          {ord.total_amount}
-                        </div>
-                      </td>
-
-                      {/* Payment Method */}
-                      <td className="py-3.5 px-4 align-top whitespace-nowrap">
-                        <span className="text-[10px] font-bold uppercase tracking-wider bg-solar-navy/5 text-solar-navy px-2 py-0.5 rounded">
-                          {ord.payment_method.replace(/_/g, " ")}
-                        </span>
-                      </td>
-
-                      {/* Order Status Dropdown */}
-                      <td className="py-3.5 px-4 align-top whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1.5">
-                          <StatusIcon
-                            className={`w-3.5 h-3.5 ${statusInfo.text}`}
-                          />
-                          <select
-                            disabled={isUpdating}
-                            value={ord.order_status}
-                            onChange={(e) =>
-                              handleStatusChange(ord.id, e.target.value)
-                            }
-                            className={`text-[11px] font-bold px-2 py-1 rounded-lg border cursor-pointer focus:outline-hidden ${statusInfo.bg} ${statusInfo.text}`}
-                          >
-                            <option value="pending">Pending</option>
-                            <option value="confirmed">Confirmed</option>
-                            <option value="processing">Processing</option>
-                            <option value="dispatched">Dispatched</option>
-                            <option value="delivered">Delivered</option>
-                            <option value="cancelled">Cancelled</option>
-                          </select>
-                        </div>
-                      </td>
-
-                      {/* Date */}
-                      <td className="py-3.5 px-4 align-top whitespace-nowrap text-[11px] text-solar-muted">
-                        <div className="flex items-center gap-1">
-                          <Calendar className="w-3 h-3" />
-                          <span>
-                            {new Date(ord.created_at).toLocaleDateString(
-                              "en-GB",
-                              {
-                                day: "numeric",
-                                month: "short",
-                              }
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            {item.image && (
+                              <div className="relative w-9 h-9 rounded-lg bg-white border border-solar-border overflow-hidden shrink-0">
+                                <Image
+                                  src={item.image}
+                                  alt={item.name || "Product"}
+                                  fill
+                                  className="object-contain p-0.5"
+                                  sizes="36px"
+                                />
+                              </div>
                             )}
-                          </span>
+                            <span className="font-semibold text-solar-navy truncate">
+                              {item.name}
+                            </span>
+                          </div>
+
+                          <div className="shrink-0 text-right font-mono text-[11px]">
+                            <span className="text-solar-muted mr-2">
+                              ×{item.quantity || 1}
+                            </span>
+                            <span className="font-bold text-solar-navy">
+                              {item.price}
+                            </span>
+                          </div>
                         </div>
-                      </td>
+                      ))}
+                    </div>
 
-                      {/* Actions */}
-                      <td className="py-3.5 px-4 align-top whitespace-nowrap text-right">
-                        <div className="flex items-center justify-end gap-1.5">
-                          {/* One-click Confirm & Open WhatsApp for Pending orders */}
-                          {ord.order_status === "pending" && (
-                            <button
-                              type="button"
-                              disabled={isUpdating}
-                              onClick={() =>
-                                handleStatusChange(ord.id, "confirmed")
-                              }
-                              title="Confirm order and open WhatsApp chat with full order details"
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold rounded-lg transition-colors cursor-pointer shadow-2xs"
-                            >
-                              <CheckCircle2 className="w-3.5 h-3.5" />
-                              <span>Confirm</span>
-                            </button>
-                          )}
+                    {itemsList.length > 3 && (
+                      <button
+                        type="button"
+                        onClick={() => setViewingOrder(ord)}
+                        className="text-xs font-bold text-solar-amber hover:underline cursor-pointer"
+                      >
+                        + View all {itemsList.length} items
+                      </button>
+                    )}
+                  </div>
+                </div>
 
-                          {/* Open WhatsApp with Full Order Details */}
-                          <a
-                            href={waUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            title="Send full order details on WhatsApp"
-                            className="p-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-600 rounded-lg transition-colors cursor-pointer"
-                          >
-                            <MessageSquare className="w-3.5 h-3.5" />
-                          </a>
+                {/* Clear User-Friendly Action Bar */}
+                <div className="pt-3 border-t border-solar-border/70 flex flex-wrap items-center justify-between gap-2.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {ord.order_status === "pending" && (
+                      <button
+                        type="button"
+                        disabled={isUpdating}
+                        onClick={() => handleStatusChange(ord.id, "confirmed")}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer shadow-2xs disabled:opacity-50"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>Confirm &amp; WhatsApp</span>
+                      </button>
+                    )}
 
-                          {/* Direct Call */}
-                          <a
-                            href={`tel:${ord.phone}`}
-                            title="Call Customer"
-                            className="p-1.5 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-lg transition-colors cursor-pointer"
-                          >
-                            <Phone className="w-3.5 h-3.5" />
-                          </a>
+                    {(ord.order_status === "confirmed" ||
+                      ord.order_status === "processing") && (
+                      <button
+                        type="button"
+                        disabled={isUpdating}
+                        onClick={() => handleStatusChange(ord.id, "dispatched")}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer shadow-2xs disabled:opacity-50"
+                      >
+                        <Truck className="w-3.5 h-3.5" />
+                        <span>Mark Dispatched</span>
+                      </button>
+                    )}
 
-                          {/* Delete Order */}
-                          <button
-                            disabled={isUpdating}
-                            onClick={() => handleDelete(ord.id)}
-                            title="Delete Order"
-                            className="p-1.5 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg transition-colors cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                    {ord.order_status !== "cancelled" &&
+                      ord.order_status !== "delivered" && (
+                        <button
+                          type="button"
+                          disabled={isUpdating}
+                          onClick={() => handleStatusChange(ord.id, "cancelled")}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+                        >
+                          <XCircle className="w-3.5 h-3.5" />
+                          <span>Cancel (Out of Stock)</span>
+                        </button>
+                      )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setViewingOrder(ord)}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 bg-solar-subtle hover:bg-solar-border text-solar-navy text-xs font-semibold rounded-xl transition-colors cursor-pointer"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>Details</span>
+                    </button>
+
+                    <a
+                      href={waUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold rounded-xl transition-colors"
+                    >
+                      <MessageSquare className="w-3.5 h-3.5" />
+                      <span>WhatsApp</span>
+                    </a>
+
+                    <a
+                      href={`tel:${ord.phone}`}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold rounded-xl transition-colors"
+                    >
+                      <Phone className="w-3.5 h-3.5" />
+                      <span>Call</span>
+                    </a>
+
+                    <button
+                      type="button"
+                      disabled={isUpdating}
+                      onClick={() => handleDelete(ord.id)}
+                      title="Delete Order"
+                      className="p-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
 
@@ -535,11 +721,12 @@ export default function OrdersManager({ initialOrders }: OrdersManagerProps) {
                   Ref #{viewingOrder.order_number}
                 </h3>
                 <p className="text-[11px] text-solar-muted">
-                  {viewingOrder.customer_name} &bull; {viewingOrder.phone} &bull;{" "}
-                  {viewingOrder.city}
+                  {viewingOrder.customer_name} &bull; {viewingOrder.phone}{" "}
+                  &bull; {viewingOrder.city}
                 </p>
               </div>
               <button
+                type="button"
                 onClick={() => setViewingOrder(null)}
                 className="p-1.5 rounded-lg text-solar-muted hover:text-solar-navy hover:bg-solar-navy/5 cursor-pointer"
               >
@@ -609,9 +796,24 @@ export default function OrdersManager({ initialOrders }: OrdersManagerProps) {
                   className="flex-1 inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-xs py-2.5 px-4 rounded-xl transition-colors cursor-pointer"
                 >
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>Confirm &amp; Open WhatsApp</span>
+                  <span>Confirm &amp; WhatsApp</span>
                 </button>
               )}
+
+              {viewingOrder.order_status !== "cancelled" &&
+                viewingOrder.order_status !== "delivered" && (
+                  <button
+                    type="button"
+                    disabled={updatingId === viewingOrder.id}
+                    onClick={() =>
+                      handleStatusChange(viewingOrder.id, "cancelled")
+                    }
+                    className="flex-1 inline-flex items-center justify-center gap-2 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-display font-bold text-xs py-2.5 px-4 rounded-xl transition-colors cursor-pointer"
+                  >
+                    <XCircle className="w-4 h-4" />
+                    <span>Cancel (Out of Stock)</span>
+                  </button>
+                )}
 
               <a
                 href={buildOrderWhatsAppUrl(viewingOrder)}
@@ -620,7 +822,7 @@ export default function OrdersManager({ initialOrders }: OrdersManagerProps) {
                 className="flex-1 inline-flex items-center justify-center gap-2 bg-solar-navy hover:bg-solar-deep text-white font-display font-bold text-xs py-2.5 px-4 rounded-xl transition-colors"
               >
                 <MessageSquare className="w-4 h-4 text-solar-amber" />
-                <span>Send Order Details on WhatsApp</span>
+                <span>Open WhatsApp</span>
               </a>
             </div>
           </div>

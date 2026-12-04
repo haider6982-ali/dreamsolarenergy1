@@ -19,7 +19,7 @@ export default async function RealProjectsSection() {
               <span>Proven Track Record</span>
             </div>
             <h2 className="font-display font-black text-3xl sm:text-4xl lg:text-5xl text-solar-navy tracking-tight">
-              Real Solar Installations Across Punjab
+              Our Projects Across Punjab
             </h2>
             <p className="text-xs sm:text-sm text-solar-muted leading-relaxed">
               Explore recent residential rooftops, commercial shopping plazas, and agricultural solar tube wells executed by our certified engineering team.

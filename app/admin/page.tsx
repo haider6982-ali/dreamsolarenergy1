@@ -110,7 +110,7 @@ export default async function AdminDashboardPage() {
         <div className="bg-white border border-solar-border p-5 rounded-2xl shadow-xs flex items-center justify-between">
           <div>
             <span className="text-[11px] font-bold uppercase tracking-wider text-solar-muted block">
-              Real Installations
+              Our Projects
             </span>
             <span className="font-display font-black text-2xl sm:text-3xl text-solar-navy block mt-1">
               {projects.length}
@@ -190,7 +190,7 @@ export default async function AdminDashboardPage() {
             </div>
             <div>
               <h3 className="font-display font-bold text-sm text-solar-navy group-hover:text-solar-gold transition-colors">
-                Real Installations
+                Our Projects
               </h3>
               <p className="text-[11px] text-solar-muted">Add photos & site capacities</p>
             </div>

@@ -7,7 +7,7 @@ import ProjectsFilterable from "@/components/sections/ProjectsFilterable";
 import { fetchProjects } from "@/lib/data/projects";
 
 export const metadata: Metadata = {
-  title: "Real Solar Installations & Projects Portfolio | Dream Solar Energy",
+  title: "Our Projects & Solar Portfolio | Dream Solar Energy",
   description:
     "Explore our portfolio of verified solar installations in Vehari, Burewala, Multan, and South Punjab: residential hybrid rooftops, commercial plazas, and solar tubewells.",
 };
@@ -20,9 +20,9 @@ export default async function ProjectsPage() {
       {/* Page Hero */}
       <PageHero
         variant="architectural"
-        crumb="Projects"
+        crumb="Our Projects"
         eyebrow="Proven Engineering Deployments"
-        title="Real Solar Installations Across"
+        title="Our Projects Across"
         accent="South Punjab"
         description={
           <p>

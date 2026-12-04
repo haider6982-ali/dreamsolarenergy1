@@ -161,8 +161,8 @@ export default async function ServicesPage() {
         }
         stats={[
           { value: "500+", label: "Turnkey Installs" },
-          { value: "25-Yr", label: "Panel Warranty" },
-          { value: "48-72h", label: "Fast Deployment" },
+          { value: "25 Yr", label: "Panel Warranty" },
+          { value: "48-72h", label: "Fast Setup" },
         ]}
         actions={
           <>

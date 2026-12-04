@@ -17,7 +17,7 @@ export default async function AdminProjectsPage() {
             Portfolio & Track Record
           </span>
           <h1 className="font-display font-black text-2xl sm:text-3xl text-solar-navy tracking-tight mt-0.5">
-            Real Solar Installations
+            Our Projects
           </h1>
           <p className="text-xs text-solar-muted mt-1">
             Manage your completed residential rooftop, commercial plaza, and agricultural tube well installations.
