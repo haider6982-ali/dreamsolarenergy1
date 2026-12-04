@@ -172,7 +172,7 @@ export const siteContent: SiteContent = {
     subtitle:
       "Run your air conditioners, water pumps, and home appliances with zero load-shedding tension. 100% original Tier-1 solar panels, hybrid inverters, and official MEPCO green net-metering installed by certified engineers.",
     ctaPrimary: "Get a Quote",
-    ctaSecondary: "See Real Installations",
+    ctaSecondary: "See Our Installations",
     liveTelemetry: {
       location: "VEHARI (SOUTH PUNJAB)",
       radiationIndex: "High Sun Irradiance",
