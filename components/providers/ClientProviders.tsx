@@ -20,7 +20,10 @@ export default function ClientProviders({ children }: { children: React.ReactNod
   if (isAdmin) {
     return (
       <QuoteModalProvider>
-        <CartProvider>{children}</CartProvider>
+        <CartProvider>
+          <CustomCursor />
+          {children}
+        </CartProvider>
       </QuoteModalProvider>
     );
   }

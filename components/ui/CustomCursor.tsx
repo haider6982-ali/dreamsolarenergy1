@@ -68,7 +68,7 @@ export default function CustomCursor() {
         ring.style.height = "36px";
         ring.style.backgroundColor = "transparent";
         ring.style.borderColor = "rgba(11,23,46,0.45)";
-        ring.style.boxShadow = "0 1px 2px rgba(0,0,0,0.05)";
+        ring.style.boxShadow = "0 0 0 1px rgba(255,255,255,0.35), 0 1px 2px rgba(0,0,0,0.05)";
         ring.innerHTML = "";
       }
 
@@ -250,7 +250,7 @@ export default function CustomCursor() {
             borderRadius: "50%",
             backgroundColor: "transparent",
             border: "2px solid rgba(11,23,46,0.45)",
-            boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
+            boxShadow: "0 0 0 1px rgba(255,255,255,0.35), 0 1px 2px rgba(0,0,0,0.05)",
             transform: "translate(-50%, -50%)",
             transition: "all 0.3s ease-out",
             display: "flex",
