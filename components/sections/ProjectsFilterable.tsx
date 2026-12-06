@@ -25,12 +25,16 @@ function ProjectCard({ proj }: { proj: ProjectItem }) {
   return (
     <div className="group bg-white rounded-3xl border border-solar-navy/10 overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
       <div>
-        {/* Media Frame (Photo + Optional 1.25x Video) */}
+        {/* Media Frame (Photo + Optional Video) */}
         <div className="relative h-64 w-full overflow-hidden bg-solar-navy/5">
           {showVideo && proj.videoUrl ? (
             <video
               src={proj.videoUrl}
-              poster={proj.coverImage}
+              poster={
+                proj.slug === "8kw-residential-solar-solis-vehari-city"
+                  ? "/images/projects/solis-8kw-vehari-video-thumb.jpg"
+                  : proj.coverImage
+              }
               controls
               autoPlay
               playsInline

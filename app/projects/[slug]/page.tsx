@@ -15,6 +15,7 @@ import {
   Video,
 } from "lucide-react";
 import { fetchProjectBySlug } from "@/lib/data/projects";
+import ProjectVideoPlayer from "@/components/ui/ProjectVideoPlayer";
 
 export const dynamic = "force-dynamic";
 
@@ -118,20 +119,16 @@ export default async function ProjectDetailPage({
                     <Video className="w-4 h-4 text-solar-amber" />
                     <span>Installation Walkthrough Video</span>
                   </span>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-solar-amber bg-solar-amber/10 px-2.5 py-0.5 rounded-full">
-                    1.25x Speed
-                  </span>
                 </div>
-                <div className="relative aspect-16/9 w-full rounded-2xl overflow-hidden bg-black">
-                  <video
-                    src={project.videoUrl}
-                    poster={project.coverImage}
-                    controls
-                    playsInline
-                    preload="metadata"
-                    className="w-full h-full object-contain"
-                  />
-                </div>
+                <ProjectVideoPlayer
+                  videoUrl={project.videoUrl}
+                  posterUrl={
+                    project.slug === "8kw-residential-solar-solis-vehari-city"
+                      ? "/images/projects/solis-8kw-vehari-video-thumb.jpg"
+                      : project.coverImage
+                  }
+                  title={project.title}
+                />
               </div>
             )}
 
