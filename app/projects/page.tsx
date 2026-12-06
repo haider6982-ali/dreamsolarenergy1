@@ -6,6 +6,8 @@ import PageHero from "@/components/ui/PageHero";
 import ProjectsFilterable from "@/components/sections/ProjectsFilterable";
 import { fetchProjects } from "@/lib/data/projects";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Our Projects & Solar Portfolio | Dream Solar Energy",
   description:

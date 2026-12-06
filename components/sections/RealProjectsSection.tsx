@@ -7,6 +7,7 @@ import { fetchProjects } from "@/lib/data/projects";
 export default async function RealProjectsSection() {
   const allProjects = await fetchProjects();
   const featured = allProjects.slice(0, 3);
+  if (featured.length === 0) return null;
 
   return (
     <section className="py-20 sm:py-28 bg-solar-alabaster relative">

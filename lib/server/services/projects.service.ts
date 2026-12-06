@@ -36,6 +36,7 @@ export async function createProject(formData: FormData) {
       clientName: getFormNullableString(formData, "clientName"),
       completionDate: getFormNullableString(formData, "completionDate"),
       coverImage: getFormString(formData, "coverImage", DEFAULT_PROJECT_IMAGE),
+      videoUrl: getFormNullableString(formData, "videoUrl"),
       hardwareSpecs: parseStringList(formData.get("hardwareSpecs")),
       summary: getFormNullableString(formData, "summary"),
       description: getFormNullableString(formData, "description"),

@@ -23,6 +23,7 @@ export default function ProjectForm() {
   const [clientName, setClientName] = useState("");
   const [completionDate, setCompletionDate] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [videoUrl, setVideoUrl] = useState("");
   const [summary, setSummary] = useState("");
   const [description, setDescription] = useState("");
   const [specsText, setSpecsText] = useState("");
@@ -90,6 +91,9 @@ export default function ProjectForm() {
       formData.append("clientName", clientName);
       formData.append("completionDate", completionDate);
       formData.append("coverImage", imageUrl);
+      if (videoUrl.trim()) {
+        formData.append("videoUrl", videoUrl.trim());
+      }
       formData.append("summary", summary);
       formData.append("description", description);
       formData.append("hardwareSpecs", specsText);
@@ -275,6 +279,19 @@ export default function ProjectForm() {
             />
           </label>
         )}
+
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-solar-navy mb-1.5">
+            Installation Video URL (Optional MP4/WebM)
+          </label>
+          <input
+            type="text"
+            value={videoUrl}
+            onChange={(e) => setVideoUrl(e.target.value)}
+            placeholder="/videos/projects/...mp4 or https://..."
+            className="w-full px-4 py-2.5 rounded-xl border border-solar-navy/15 text-xs sm:text-sm text-solar-navy focus:outline-hidden focus:border-solar-navy font-mono"
+          />
+        </div>
       </div>
 
       {/* Technical Specs & Narrative */}

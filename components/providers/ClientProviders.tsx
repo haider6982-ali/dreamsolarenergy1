@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import SmoothScroll from "@/components/providers/SmoothScroll";
 import { QuoteModalProvider } from "@/components/providers/QuoteModalContext";
@@ -16,6 +16,13 @@ import FloatingCTA from "@/components/ui/FloatingCTA";
 export default function ClientProviders({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isAdmin = pathname?.startsWith("/admin");
+
+  // Unlock immediate CSS :active press states on iOS Safari & mobile WebKit
+  useEffect(() => {
+    const noop = () => {};
+    document.addEventListener("touchstart", noop, { passive: true });
+    return () => document.removeEventListener("touchstart", noop);
+  }, []);
 
   if (isAdmin) {
     return (

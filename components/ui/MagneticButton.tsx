@@ -24,7 +24,7 @@ export default function MagneticButton({
   useEffect(() => {
     const btn = buttonRef.current;
     const content = contentRef.current;
-    if (!btn || !content) return;
+    if (!btn || !content || window.matchMedia("(pointer: coarse)").matches) return;
 
     const xTo = gsap.quickTo(btn, "x", { duration: 0.4, ease: "power3.out" });
     const yTo = gsap.quickTo(btn, "y", { duration: 0.4, ease: "power3.out" });
@@ -63,7 +63,7 @@ export default function MagneticButton({
     };
   }, [strength]);
 
-  const baseStyles = "relative inline-flex items-center justify-center font-display font-semibold text-sm tracking-wider uppercase transition-colors duration-300 rounded-lg px-8 py-4 overflow-hidden group select-none";
+  const baseStyles = "relative inline-flex items-center justify-center font-display font-semibold text-sm tracking-wider uppercase transition-all duration-150 active:scale-[0.96] active:brightness-95 rounded-lg px-8 py-4 overflow-hidden group select-none cursor-pointer touch-manipulation";
 
   const variantStyles = {
     primary: "bg-[#F7941D] text-[#0F1B2E] hover:bg-[#EE6B00] shadow-[0_0_25px_rgba(247,148,29,0.35)] hover:shadow-[0_0_40px_rgba(247,148,29,0.6)]",
@@ -80,7 +80,7 @@ export default function MagneticButton({
       {...props}
     >
       {/* Background kinetic sweep */}
-      <span className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out pointer-events-none rounded-full" />
+      <span className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 group-active:translate-y-0 transition-transform duration-200 ease-out pointer-events-none rounded-full" />
       
       <span ref={contentRef} className="relative z-10 flex items-center space-x-2">
         {children}

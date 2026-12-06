@@ -29,13 +29,25 @@ export interface CreateProjectInput {
   clientName: string | null;
   completionDate: string | null;
   coverImage: string;
+  videoUrl?: string | null;
   hardwareSpecs: string[];
   summary: string | null;
   description: string | null;
   isFeatured: boolean;
 }
 
+const VIDEO_URL_RE = /\.(mp4|webm|mov|m4v)(\?.*)?$/i;
+
+function splitGalleryMedia(rawGallery: unknown): { gallery: string[]; videoUrl?: string } {
+  if (!Array.isArray(rawGallery)) return { gallery: [] };
+  const items = rawGallery.filter((item): item is string => typeof item === "string" && item.trim().length > 0);
+  const videoUrl = items.find((item) => VIDEO_URL_RE.test(item.trim()));
+  const gallery = items.filter((item) => !VIDEO_URL_RE.test(item.trim()));
+  return { gallery, videoUrl };
+}
+
 function mapProjectRow(row: ProjectRow): ProjectItem {
+  const media = splitGalleryMedia(row.gallery);
   return {
     id: row.id,
     slug: row.slug,
@@ -46,7 +58,8 @@ function mapProjectRow(row: ProjectRow): ProjectItem {
     clientName: row.client_name || undefined,
     completionDate: row.completion_date || undefined,
     coverImage: row.cover_image,
-    gallery: Array.isArray(row.gallery) ? (row.gallery as string[]) : [],
+    videoUrl: media.videoUrl,
+    gallery: media.gallery,
     hardwareSpecs: Array.isArray(row.hardware_specs)
       ? (row.hardware_specs as string[])
       : [],
@@ -60,6 +73,7 @@ function mapProjectRow(row: ProjectRow): ProjectItem {
 function mapInquiryToProject(row: InquiryRow): ProjectItem | null {
   const meta = safeJsonParse<ProjectFallbackMetadata>(row.message);
   if (!meta) return null;
+  const media = splitGalleryMedia(row.cart_items);
 
   return {
     id: row.id,
@@ -71,7 +85,8 @@ function mapInquiryToProject(row: InquiryRow): ProjectItem | null {
     clientName: meta.clientName || undefined,
     completionDate: meta.completionDate || undefined,
     coverImage: meta.coverImage || DEFAULT_PROJECT_IMAGE,
-    gallery: Array.isArray(row.cart_items) ? (row.cart_items as string[]) : [],
+    videoUrl: media.videoUrl,
+    gallery: media.gallery,
     hardwareSpecs: Array.isArray(meta.hardwareSpecs) ? meta.hardwareSpecs : [],
     summary: meta.summary || "",
     description: meta.description || "",
@@ -120,11 +135,13 @@ export async function findAllProjects(): Promise<ProjectItem[]> {
       }
     }
 
-    // 3. Built-in showcase projects
-    for (const fb of fallbackProjects) {
-      if (!seenSlugs.has(fb.slug)) {
-        seenSlugs.add(fb.slug);
-        merged.push(fb);
+    // 3. Fallback showcase projects only when primary query fails
+    if (error && cmsError) {
+      for (const fb of fallbackProjects) {
+        if (!seenSlugs.has(fb.slug)) {
+          seenSlugs.add(fb.slug);
+          merged.push(fb);
+        }
       }
     }
 
@@ -140,6 +157,11 @@ export async function insertProject(
 ): Promise<{ data?: { id: string; slug: string }; error?: string }> {
   const supabase = createAdminClient();
 
+  const galleryMedia = [
+    input.coverImage,
+    ...(input.videoUrl ? [input.videoUrl] : []),
+  ];
+
   // 1. Primary `projects` table
   const { data, error } = await (supabase.from("projects") as any)
     .insert({
@@ -151,7 +173,7 @@ export async function insertProject(
       client_name: input.clientName,
       completion_date: input.completionDate,
       cover_image: input.coverImage,
-      gallery: [input.coverImage],
+      gallery: galleryMedia,
       hardware_specs: input.hardwareSpecs,
       summary: input.summary,
       description: input.description,
@@ -187,7 +209,7 @@ export async function insertProject(
       property_type: input.systemType,
       system_size: input.slug,
       monthly_bill: input.systemSize,
-      cart_items: [input.coverImage],
+      cart_items: galleryMedia,
       message: payload,
       status: "published",
     })

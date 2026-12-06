@@ -126,8 +126,12 @@ export default function Navbar() {
           <div
             ref={dropdownRef}
             className="relative"
-            onMouseEnter={() => setProductsDropdownOpen(true)}
-            onMouseLeave={() => setProductsDropdownOpen(false)}
+            onPointerEnter={(e) => {
+              if (e.pointerType === "mouse") setProductsDropdownOpen(true);
+            }}
+            onPointerLeave={(e) => {
+              if (e.pointerType === "mouse") setProductsDropdownOpen(false);
+            }}
           >
             <Link
               href="/products"
@@ -271,7 +275,14 @@ export default function Navbar() {
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="lg:hidden fixed inset-x-0 top-16 bg-solar-alabaster border-b border-solar-border px-6 py-6 shadow-2xl flex flex-col gap-6 animate-fade-in z-50 max-h-[85vh] overflow-y-auto">
+        <div
+          className="lg:hidden fixed inset-x-0 top-16 bg-solar-alabaster border-b border-solar-border px-6 py-6 shadow-2xl flex flex-col gap-6 animate-fade-in z-50 max-h-[85vh] overflow-y-auto"
+          onClick={(e) => {
+            if ((e.target as HTMLElement).closest("a")) {
+              setMobileMenuOpen(false);
+            }
+          }}
+        >
           {/* Main Links */}
           <div className="flex flex-col gap-3">
             <Link

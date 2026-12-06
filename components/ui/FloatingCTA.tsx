@@ -1,23 +1,44 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Phone, MessageSquare, X, ShoppingBag } from "lucide-react";
 import { useCart } from "@/components/providers/CartContext";
 
 export default function FloatingCTA() {
   const [expanded, setExpanded] = useState(false);
   const { totalItems, openCart } = useCart();
+  const containerRef = useRef<HTMLDivElement>(null);
 
-  const handleMouseEnter = () => setExpanded(true);
-  const handleMouseLeave = () => setExpanded(false);
+  useEffect(() => {
+    if (!expanded) return;
+    const handleOutside = (e: MouseEvent | TouchEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setExpanded(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("touchstart", handleOutside, { passive: true });
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("touchstart", handleOutside);
+    };
+  }, [expanded]);
+
+  const handlePointerEnter = (e: React.PointerEvent) => {
+    if (e.pointerType === "mouse") setExpanded(true);
+  };
+  const handlePointerLeave = (e: React.PointerEvent) => {
+    if (e.pointerType === "mouse") setExpanded(false);
+  };
   const handleFABClick = () => setExpanded((prev) => !prev);
   const handleClose = () => setExpanded(false);
 
   return (
     <div
+      ref={containerRef}
       className="fixed bottom-6 right-5 z-40 flex flex-col items-end gap-2.5 pointer-events-auto"
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
+      onPointerEnter={handlePointerEnter}
+      onPointerLeave={handlePointerLeave}
     >
       <div
         className={`flex flex-col items-end gap-2 transition-all duration-200 ease-out ${

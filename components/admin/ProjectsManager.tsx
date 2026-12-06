@@ -69,10 +69,15 @@ export default function ProjectsManager({ initialProjects }: Props) {
                     className="object-cover"
                     sizes="(max-width: 768px) 100vw, 33vw"
                   />
-                  <div className="absolute top-3 left-3">
+                  <div className="absolute top-3 left-3 flex items-center gap-1.5">
                     <span className="bg-solar-amber text-solar-deep text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider">
                       {proj.systemSize}
                     </span>
+                    {proj.videoUrl && (
+                      <span className="bg-solar-deep/90 text-white text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wider">
+                        Video
+                      </span>
+                    )}
                   </div>
                   <div className="absolute top-3 right-3 flex items-center gap-1.5">
                     <Link

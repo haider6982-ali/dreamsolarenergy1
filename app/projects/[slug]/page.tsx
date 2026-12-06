@@ -12,15 +12,11 @@ import {
   MessageSquare,
   Cpu,
   UserCheck,
+  Video,
 } from "lucide-react";
-import { fetchProjects, fetchProjectBySlug } from "@/lib/data/projects";
+import { fetchProjectBySlug } from "@/lib/data/projects";
 
-export async function generateStaticParams() {
-  const projects = await fetchProjects();
-  return projects.map((p) => ({
-    slug: p.slug,
-  }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -103,7 +99,7 @@ export default async function ProjectDetailPage({
         {/* Media Frame & Hardware Breakdown */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Main Visual */}
-          <div className="lg:col-span-7 space-y-4">
+          <div className="lg:col-span-7 space-y-5">
             <div className="relative aspect-16/10 w-full rounded-3xl overflow-hidden bg-solar-navy/5 border border-solar-navy/10 shadow-lg">
               <Image
                 src={project.coverImage}
@@ -114,6 +110,30 @@ export default async function ProjectDetailPage({
                 sizes="(max-width: 1024px) 100vw, 700px"
               />
             </div>
+
+            {project.videoUrl && (
+              <div className="bg-white p-3 sm:p-4 rounded-3xl border border-solar-navy/10 shadow-md space-y-2.5">
+                <div className="flex items-center justify-between px-1">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-solar-navy">
+                    <Video className="w-4 h-4 text-solar-amber" />
+                    <span>Installation Walkthrough Video</span>
+                  </span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-solar-amber bg-solar-amber/10 px-2.5 py-0.5 rounded-full">
+                    1.25x Speed
+                  </span>
+                </div>
+                <div className="relative aspect-16/9 w-full rounded-2xl overflow-hidden bg-black">
+                  <video
+                    src={project.videoUrl}
+                    poster={project.coverImage}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+              </div>
+            )}
 
             {project.gallery && project.gallery.length > 1 && (
               <div className="grid grid-cols-3 gap-3">
