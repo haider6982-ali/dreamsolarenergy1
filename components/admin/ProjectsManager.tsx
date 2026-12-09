@@ -10,6 +10,7 @@ import {
   MapPin,
   Calendar,
   Layers,
+  Loader2,
 } from "lucide-react";
 import { deleteProjectAction } from "@/app/admin/projects/actions";
 import { ProjectItem } from "@/content/projects";
@@ -91,10 +92,14 @@ export default function ProjectsManager({ initialProjects }: Props) {
                     <button
                       disabled={deletingId === proj.id}
                       onClick={() => handleDelete(proj.id)}
-                      className="p-1.5 bg-red-500 hover:bg-red-600 text-white rounded-lg shadow-sm cursor-pointer"
+                      className="p-1.5 bg-red-500 hover:bg-red-600 text-white rounded-lg shadow-sm cursor-pointer disabled:opacity-70"
                       title="Delete project"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      {deletingId === proj.id ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Trash2 className="w-3.5 h-3.5" />
+                      )}
                     </button>
                   </div>
                 </div>

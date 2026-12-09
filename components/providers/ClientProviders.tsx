@@ -12,6 +12,7 @@ import QuoteModal from "@/components/ui/QuoteModal";
 import CartDrawer from "@/components/ui/CartDrawer";
 import FooterScene from "@/components/scenes/FooterScene";
 import FloatingCTA from "@/components/ui/FloatingCTA";
+import NavigationProgress from "@/components/ui/NavigationProgress";
 
 export default function ClientProviders({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -28,6 +29,7 @@ export default function ClientProviders({ children }: { children: React.ReactNod
     return (
       <QuoteModalProvider>
         <CartProvider>
+          <NavigationProgress />
           <CustomCursor />
           {children}
         </CartProvider>
@@ -39,6 +41,7 @@ export default function ClientProviders({ children }: { children: React.ReactNod
     <SmoothScroll>
       <QuoteModalProvider>
         <CartProvider>
+          <NavigationProgress />
           <Grain />
           <CustomCursor />
           <Navbar />

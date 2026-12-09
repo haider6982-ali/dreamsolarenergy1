@@ -12,6 +12,7 @@ import {
   Check,
   X,
   Filter,
+  Loader2,
 } from "lucide-react";
 import { Product, ProductCategory } from "@/content/products";
 import {
@@ -72,7 +73,7 @@ export default function ProductManagementTable({
     try {
       await deleteProductAction(id);
       setProducts((prev) => prev.filter((p) => p.id !== id));
-    } catch (err) {
+    } catch {
       alert("Failed to delete product. Please try again.");
     } finally {
       setIsDeleting(null);
@@ -225,7 +226,11 @@ export default function ProductManagementTable({
                           className="p-1.5 text-solar-muted hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
                           title="Delete Product"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          {isDeleting === p.id ? (
+                            <Loader2 className="w-4 h-4 animate-spin text-red-600" />
+                          ) : (
+                            <Trash2 className="w-4 h-4" />
+                          )}
                         </button>
                       </div>
                     </td>

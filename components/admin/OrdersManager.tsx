@@ -21,6 +21,7 @@ import {
   Copy,
   Check,
   XCircle,
+  Loader2,
 } from "lucide-react";
 import {
   updateOrderStatusAction,
@@ -629,10 +630,14 @@ export default function OrdersManager({ initialOrders }: OrdersManagerProps) {
                         type="button"
                         disabled={isUpdating}
                         onClick={() => handleStatusChange(ord.id, "confirmed")}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer shadow-2xs disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer shadow-2xs disabled:opacity-60"
                       >
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        <span>Confirm &amp; WhatsApp</span>
+                        {isUpdating ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                        )}
+                        <span>{isUpdating ? "Updating..." : "Confirm & WhatsApp"}</span>
                       </button>
                     )}
 
@@ -642,10 +647,14 @@ export default function OrdersManager({ initialOrders }: OrdersManagerProps) {
                         type="button"
                         disabled={isUpdating}
                         onClick={() => handleStatusChange(ord.id, "dispatched")}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer shadow-2xs disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer shadow-2xs disabled:opacity-60"
                       >
-                        <Truck className="w-3.5 h-3.5" />
-                        <span>Mark Dispatched</span>
+                        {isUpdating ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Truck className="w-3.5 h-3.5" />
+                        )}
+                        <span>{isUpdating ? "Updating..." : "Mark Dispatched"}</span>
                       </button>
                     )}
 
@@ -655,9 +664,13 @@ export default function OrdersManager({ initialOrders }: OrdersManagerProps) {
                           type="button"
                           disabled={isUpdating}
                           onClick={() => handleStatusChange(ord.id, "cancelled")}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold rounded-xl transition-colors cursor-pointer disabled:opacity-60"
                         >
-                          <XCircle className="w-3.5 h-3.5" />
+                          {isUpdating ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <XCircle className="w-3.5 h-3.5" />
+                          )}
                           <span>Cancel (Out of Stock)</span>
                         </button>
                       )}
@@ -696,9 +709,13 @@ export default function OrdersManager({ initialOrders }: OrdersManagerProps) {
                       disabled={isUpdating}
                       onClick={() => handleDelete(ord.id)}
                       title="Delete Order"
-                      className="p-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+                      className="p-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-xl transition-colors cursor-pointer disabled:opacity-60"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      {isUpdating ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <Trash2 className="w-4 h-4" />
+                      )}
                     </button>
                   </div>
                 </div>

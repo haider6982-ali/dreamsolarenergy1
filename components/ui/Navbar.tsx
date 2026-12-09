@@ -14,6 +14,7 @@ import {
   Sun,
   Cpu,
   Layers,
+  Loader2,
 } from "lucide-react";
 import { siteContent } from "@/content/site";
 import { productCategories } from "@/content/products";
@@ -38,6 +39,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [productsDropdownOpen, setProductsDropdownOpen] = useState(false);
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -52,7 +54,12 @@ export default function Navbar() {
   useEffect(() => {
     setMobileMenuOpen(false);
     setProductsDropdownOpen(false);
+    setPendingHref(null);
   }, [pathname]);
+
+  const markNavigating = (href: string) => {
+    if (href !== pathname) setPendingHref(href);
+  };
 
   // Click outside to close dropdown
   useEffect(() => {
@@ -106,20 +113,28 @@ export default function Navbar() {
         <nav className="hidden lg:flex items-center gap-6 bg-white/90 border border-solar-border backdrop-blur-md px-6 py-2.5 rounded-full shadow-[0_2px_12px_rgba(11,23,46,0.03)]">
           <Link
             href="/"
-            className={`font-sans text-xs uppercase tracking-wider font-semibold transition-colors relative py-0.5 ${
-              pathname === "/" ? "text-solar-navy" : "text-solar-muted hover:text-solar-navy"
+            onClick={() => markNavigating("/")}
+            className={`inline-flex items-center gap-1.5 font-sans text-xs uppercase tracking-wider font-semibold transition-colors relative py-0.5 ${
+              (pendingHref ? pendingHref === "/" : pathname === "/")
+                ? "text-solar-navy"
+                : "text-solar-muted hover:text-solar-navy"
             }`}
           >
-            Home
+            <span>Home</span>
+            {pendingHref === "/" && <Loader2 className="w-3 h-3 animate-spin text-solar-amber" />}
           </Link>
 
           <Link
             href="/services"
-            className={`font-sans text-xs uppercase tracking-wider font-semibold transition-colors relative py-0.5 ${
-              pathname === "/services" ? "text-solar-navy" : "text-solar-muted hover:text-solar-navy"
+            onClick={() => markNavigating("/services")}
+            className={`inline-flex items-center gap-1.5 font-sans text-xs uppercase tracking-wider font-semibold transition-colors relative py-0.5 ${
+              (pendingHref ? pendingHref === "/services" : pathname === "/services")
+                ? "text-solar-navy"
+                : "text-solar-muted hover:text-solar-navy"
             }`}
           >
-            Services &amp; Packages
+            <span>Services &amp; Packages</span>
+            {pendingHref === "/services" && <Loader2 className="w-3 h-3 animate-spin text-solar-amber" />}
           </Link>
 
           {/* Products with Interactive Dropdown */}
@@ -135,14 +150,22 @@ export default function Navbar() {
           >
             <Link
               href="/products"
+              onClick={() => {
+                markNavigating("/products");
+                setProductsDropdownOpen(false);
+              }}
               className={`inline-flex items-center gap-1 font-sans text-xs uppercase tracking-wider font-semibold transition-colors py-0.5 ${
-                pathname.startsWith("/products")
+                (pendingHref ? pendingHref.startsWith("/products") : pathname.startsWith("/products"))
                   ? "text-solar-navy"
                   : "text-solar-muted hover:text-solar-navy"
               }`}
             >
               <span>Products</span>
-              <ChevronDown className="w-3.5 h-3.5 opacity-70" />
+              {pendingHref?.startsWith("/products") ? (
+                <Loader2 className="w-3 h-3 animate-spin text-solar-amber" />
+              ) : (
+                <ChevronDown className="w-3.5 h-3.5 opacity-70" />
+              )}
             </Link>
 
             {/* Dropdown Menu */}
@@ -155,27 +178,38 @@ export default function Navbar() {
                     </span>
                     <Link
                       href="/products"
+                      onClick={() => {
+                        markNavigating("/products");
+                        setProductsDropdownOpen(false);
+                      }}
                       className="text-[10px] font-bold text-solar-gold hover:underline"
                     >
                       All Products &rarr;
                     </Link>
                   </div>
 
-                  {productCategories.map((cat) => (
-                    <Link
-                      key={cat.slug}
-                      href={`/products/category/${cat.slug}`}
-                      className="flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold text-solar-navy hover:bg-solar-subtle transition-colors group"
-                    >
-                      <div className="flex items-center gap-2">
-                        {CATEGORY_ICONS[cat.slug] || <Zap className="w-3.5 h-3.5" />}
-                        <span>{cat.name}</span>
-                      </div>
-                      <span className="text-[10px] text-solar-muted font-normal bg-solar-alabaster px-1.5 py-0.5 rounded border border-solar-border/50">
-                        {cat.count}
-                      </span>
-                    </Link>
-                  ))}
+                  {productCategories.map((cat) => {
+                    const catHref = `/products/category/${cat.slug}`;
+                    return (
+                      <Link
+                        key={cat.slug}
+                        href={catHref}
+                        onClick={() => {
+                          markNavigating(catHref);
+                          setProductsDropdownOpen(false);
+                        }}
+                        className="flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold text-solar-navy hover:bg-solar-subtle transition-colors group"
+                      >
+                        <div className="flex items-center gap-2">
+                          {CATEGORY_ICONS[cat.slug] || <Zap className="w-3.5 h-3.5" />}
+                          <span>{cat.name}</span>
+                        </div>
+                        <span className="text-[10px] text-solar-muted font-normal bg-solar-alabaster px-1.5 py-0.5 rounded border border-solar-border/50">
+                          {cat.count}
+                        </span>
+                      </Link>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -183,38 +217,54 @@ export default function Navbar() {
 
           <Link
             href="/projects"
-            className={`font-sans text-xs uppercase tracking-wider font-semibold transition-colors relative py-0.5 ${
-              pathname.startsWith("/projects") ? "text-solar-navy" : "text-solar-muted hover:text-solar-navy"
+            onClick={() => markNavigating("/projects")}
+            className={`inline-flex items-center gap-1.5 font-sans text-xs uppercase tracking-wider font-semibold transition-colors relative py-0.5 ${
+              (pendingHref ? pendingHref.startsWith("/projects") : pathname.startsWith("/projects"))
+                ? "text-solar-navy"
+                : "text-solar-muted hover:text-solar-navy"
             }`}
           >
-            Projects
+            <span>Projects</span>
+            {pendingHref?.startsWith("/projects") && <Loader2 className="w-3 h-3 animate-spin text-solar-amber" />}
           </Link>
 
           <Link
             href="/blog"
-            className={`font-sans text-xs uppercase tracking-wider font-semibold transition-colors relative py-0.5 ${
-              pathname.startsWith("/blog") ? "text-solar-navy" : "text-solar-muted hover:text-solar-navy"
+            onClick={() => markNavigating("/blog")}
+            className={`inline-flex items-center gap-1.5 font-sans text-xs uppercase tracking-wider font-semibold transition-colors relative py-0.5 ${
+              (pendingHref ? pendingHref.startsWith("/blog") : pathname.startsWith("/blog"))
+                ? "text-solar-navy"
+                : "text-solar-muted hover:text-solar-navy"
             }`}
           >
-            Blog
+            <span>Blog</span>
+            {pendingHref?.startsWith("/blog") && <Loader2 className="w-3 h-3 animate-spin text-solar-amber" />}
           </Link>
 
           <Link
             href="/calculator"
-            className={`font-sans text-xs uppercase tracking-wider font-semibold transition-colors relative py-0.5 ${
-              pathname === "/calculator" ? "text-solar-navy" : "text-solar-muted hover:text-solar-navy"
+            onClick={() => markNavigating("/calculator")}
+            className={`inline-flex items-center gap-1.5 font-sans text-xs uppercase tracking-wider font-semibold transition-colors relative py-0.5 ${
+              (pendingHref ? pendingHref === "/calculator" : pathname === "/calculator")
+                ? "text-solar-navy"
+                : "text-solar-muted hover:text-solar-navy"
             }`}
           >
-            Calculator
+            <span>Calculator</span>
+            {pendingHref === "/calculator" && <Loader2 className="w-3 h-3 animate-spin text-solar-amber" />}
           </Link>
 
           <Link
             href="/contact"
-            className={`font-sans text-xs uppercase tracking-wider font-semibold transition-colors relative py-0.5 ${
-              pathname === "/contact" ? "text-solar-navy" : "text-solar-muted hover:text-solar-navy"
+            onClick={() => markNavigating("/contact")}
+            className={`inline-flex items-center gap-1.5 font-sans text-xs uppercase tracking-wider font-semibold transition-colors relative py-0.5 ${
+              (pendingHref ? pendingHref === "/contact" : pathname === "/contact")
+                ? "text-solar-navy"
+                : "text-solar-muted hover:text-solar-navy"
             }`}
           >
-            Contact
+            <span>Contact</span>
+            {pendingHref === "/contact" && <Loader2 className="w-3 h-3 animate-spin text-solar-amber" />}
           </Link>
         </nav>
 

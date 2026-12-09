@@ -8,8 +8,10 @@ import {
   CheckCircle2,
   Loader2,
   X,
+  Video,
 } from "lucide-react";
 import Link from "next/link";
+import { createClient } from "@/lib/supabase/client";
 import { createProjectAction } from "@/app/admin/projects/actions";
 
 export default function ProjectForm() {
@@ -30,6 +32,7 @@ export default function ProjectForm() {
   const [isFeatured, setIsFeatured] = useState(false);
 
   const [uploading, setUploading] = useState(false);
+  const [uploadingVideo, setUploadingVideo] = useState(false);
   const [saving, setSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -70,6 +73,59 @@ export default function ProjectForm() {
     }
   };
 
+  const handleVideoUpload = async (file: File) => {
+    setUploadingVideo(true);
+    setErrorMessage("");
+
+    try {
+      const ticketRes = await fetch("/api/upload/video", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fileName: file.name,
+          fileSize: file.size,
+          contentType: file.type || "video/mp4",
+        }),
+      });
+
+      const ticket = await ticketRes.json();
+      if (!ticketRes.ok) {
+        throw new Error(ticket.error || "Failed to initialize video upload");
+      }
+
+      if (ticket.mode === "signed" && ticket.bucket && ticket.path && ticket.token) {
+        const supabase = createClient();
+        const { error: upErr } = await supabase.storage
+          .from(ticket.bucket)
+          .uploadToSignedUrl(ticket.path, ticket.token, file, {
+            contentType: file.type || "video/mp4",
+          });
+
+        if (upErr) {
+          throw new Error(upErr.message || "Failed uploading video to storage");
+        }
+
+        setVideoUrl(ticket.publicUrl);
+      } else {
+        const formData = new FormData();
+        formData.append("file", file);
+        const res = await fetch("/api/upload/video", {
+          method: "PUT",
+          body: formData,
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || "Failed to save video locally");
+        }
+        setVideoUrl(data.url);
+      }
+    } catch (err: any) {
+      setErrorMessage(err.message || "Failed to upload video");
+    } finally {
+      setUploadingVideo(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage("");
@@ -102,6 +158,7 @@ export default function ProjectForm() {
       const res = await createProjectAction(formData);
 
       if (res.success) {
+        window.dispatchEvent(new Event("solar:nav-start"));
         router.push("/admin/projects");
         router.refresh();
       } else {
@@ -280,17 +337,84 @@ export default function ProjectForm() {
           </label>
         )}
 
-        <div>
-          <label className="block text-xs font-bold uppercase tracking-wider text-solar-navy mb-1.5">
-            Installation Video URL (Optional MP4/WebM)
-          </label>
-          <input
-            type="text"
-            value={videoUrl}
-            onChange={(e) => setVideoUrl(e.target.value)}
-            placeholder="/videos/projects/...mp4 or https://..."
-            className="w-full px-4 py-2.5 rounded-xl border border-solar-navy/15 text-xs sm:text-sm text-solar-navy focus:outline-hidden focus:border-solar-navy font-mono"
-          />
+        {/* Optional Project Video Upload + URL Fallback */}
+        <div className="pt-4 border-t border-solar-navy/10 space-y-3">
+          <div className="flex items-center justify-between">
+            <label className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-solar-navy">
+              <Video className="w-3.5 h-3.5 text-solar-amber" />
+              <span>Installation Video (Optional)</span>
+            </label>
+            <span className="text-[10px] text-solar-muted font-medium">
+              MP4 / WebM / MOV • Max 50 MB
+            </span>
+          </div>
+
+          {videoUrl ? (
+            <div className="relative aspect-16/9 max-w-md rounded-2xl overflow-hidden border border-solar-navy/10 bg-black">
+              <video
+                src={videoUrl}
+                poster={imageUrl || undefined}
+                controls
+                playsInline
+                preload="metadata"
+                className="w-full h-full object-contain"
+              />
+              <button
+                type="button"
+                onClick={() => setVideoUrl("")}
+                className="absolute top-3 right-3 p-1.5 bg-red-600 text-white rounded-xl shadow-sm hover:bg-red-700 cursor-pointer"
+                title="Remove video"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          ) : (
+            <label className="block border-2 border-dashed border-solar-navy/20 hover:border-solar-amber rounded-3xl p-6 text-center cursor-pointer transition-colors">
+              {uploadingVideo ? (
+                <div className="flex flex-col items-center gap-2">
+                  <Loader2 className="w-8 h-8 text-solar-amber animate-spin" />
+                  <span className="text-xs font-bold text-solar-navy">
+                    Uploading video to Supabase Storage...
+                  </span>
+                  <span className="text-[10px] text-solar-muted">
+                    Large videos may take a few seconds
+                  </span>
+                </div>
+              ) : (
+                <div className="flex flex-col items-center gap-2">
+                  <Video className="w-9 h-9 text-solar-muted" />
+                  <span className="text-xs font-bold text-solar-navy">
+                    Click to upload installation video
+                  </span>
+                  <span className="text-[10px] text-solar-muted">
+                    MP4, WebM, or MOV up to 50 MB (Direct upload to project-videos bucket)
+                  </span>
+                </div>
+              )}
+              <input
+                type="file"
+                accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v"
+                className="hidden"
+                disabled={uploadingVideo}
+                onChange={(e) => {
+                  if (e.target.files?.[0]) handleVideoUpload(e.target.files[0]);
+                }}
+              />
+            </label>
+          )}
+
+          <div>
+            <label className="block text-[11px] font-semibold text-solar-muted mb-1">
+              Or paste Video URL (e.g. /videos/projects/...mp4)
+            </label>
+            <input
+              type="text"
+              value={videoUrl}
+              onChange={(e) => setVideoUrl(e.target.value)}
+              placeholder="/videos/projects/...mp4 or https://..."
+              className="w-full px-4 py-2 rounded-xl border border-solar-navy/15 text-xs text-solar-navy focus:outline-hidden focus:border-solar-navy font-mono"
+            />
+          </div>
         </div>
       </div>
 
@@ -363,7 +487,7 @@ export default function ProjectForm() {
         </Link>
         <button
           type="submit"
-          disabled={saving || uploading}
+          disabled={saving || uploading || uploadingVideo}
           className="inline-flex items-center gap-2 bg-solar-navy hover:bg-solar-deep text-white font-display font-bold text-xs px-6 py-3 rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-50"
         >
           {saving ? (
