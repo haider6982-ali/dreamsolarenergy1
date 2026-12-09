@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   Plus,
+  Edit,
   Trash2,
   ExternalLink,
   MapPin,
@@ -81,6 +82,13 @@ export default function ProjectsManager({ initialProjects }: Props) {
                     )}
                   </div>
                   <div className="absolute top-3 right-3 flex items-center gap-1.5">
+                    <Link
+                      href={`/admin/projects/${proj.id}/edit`}
+                      className="p-1.5 bg-white/90 hover:bg-white text-solar-navy rounded-lg shadow-sm"
+                      title="Edit project"
+                    >
+                      <Edit className="w-3.5 h-3.5" />
+                    </Link>
                     <Link
                       href={`/projects/${proj.slug}`}
                       target="_blank"

@@ -12,24 +12,48 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import { createProjectAction } from "@/app/admin/projects/actions";
+import type { ProjectItem } from "@/content/projects";
+import {
+  createProjectAction,
+  updateProjectAction,
+} from "@/app/admin/projects/actions";
 
-export default function ProjectForm() {
+interface ProjectFormProps {
+  initialProject?: ProjectItem;
+  isEditing?: boolean;
+}
+
+export default function ProjectForm({
+  initialProject,
+  isEditing = false,
+}: ProjectFormProps) {
   const router = useRouter();
 
-  const [title, setTitle] = useState("");
-  const [slug, setSlug] = useState("");
-  const [systemSize, setSystemSize] = useState("");
-  const [systemType, setSystemType] = useState("residential");
-  const [location, setLocation] = useState("Vehari, Punjab");
-  const [clientName, setClientName] = useState("");
-  const [completionDate, setCompletionDate] = useState("");
-  const [imageUrl, setImageUrl] = useState("");
-  const [videoUrl, setVideoUrl] = useState("");
-  const [summary, setSummary] = useState("");
-  const [description, setDescription] = useState("");
-  const [specsText, setSpecsText] = useState("");
-  const [isFeatured, setIsFeatured] = useState(false);
+  const [title, setTitle] = useState(initialProject?.title || "");
+  const [slug, setSlug] = useState(initialProject?.slug || "");
+  const [systemSize, setSystemSize] = useState(initialProject?.systemSize || "");
+  const [systemType, setSystemType] = useState<string>(
+    initialProject?.systemType || "residential"
+  );
+  const [location, setLocation] = useState(
+    initialProject?.location || "Vehari, Punjab"
+  );
+  const [clientName, setClientName] = useState(initialProject?.clientName || "");
+  const [completionDate, setCompletionDate] = useState(
+    initialProject?.completionDate || ""
+  );
+  const [imageUrl, setImageUrl] = useState(initialProject?.coverImage || "");
+  const [videoUrl, setVideoUrl] = useState(initialProject?.videoUrl || "");
+  const [summary, setSummary] = useState(initialProject?.summary || "");
+  const [description, setDescription] = useState(
+    initialProject?.description || ""
+  );
+  const [specsText, setSpecsText] = useState(
+    initialProject?.hardwareSpecs?.join("\n") || ""
+  );
+  const [isFeatured, setIsFeatured] = useState(
+    initialProject?.isFeatured ?? false
+  );
 
   const [uploading, setUploading] = useState(false);
   const [uploadingVideo, setUploadingVideo] = useState(false);
@@ -38,12 +62,14 @@ export default function ProjectForm() {
 
   const handleTitleChange = (val: string) => {
     setTitle(val);
-    setSlug(
-      val
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "")
-    );
+    if (!isEditing) {
+      setSlug(
+        val
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "")
+      );
+    }
   };
 
   const handleFileUpload = async (file: File) => {
@@ -155,7 +181,10 @@ export default function ProjectForm() {
       formData.append("hardwareSpecs", specsText);
       formData.append("isFeatured", isFeatured ? "true" : "false");
 
-      const res = await createProjectAction(formData);
+      const res =
+        isEditing && initialProject
+          ? await updateProjectAction(initialProject.id, formData)
+          : await createProjectAction(formData);
 
       if (res.success) {
         window.dispatchEvent(new Event("solar:nav-start"));
@@ -493,12 +522,12 @@ export default function ProjectForm() {
           {saving ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin text-solar-amber" />
-              <span>Publishing...</span>
+              <span>{isEditing ? "Saving Changes..." : "Publishing..."}</span>
             </>
           ) : (
             <>
               <CheckCircle2 className="w-4 h-4 text-solar-amber" />
-              <span>Save & Publish Installation</span>
+              <span>{isEditing ? "Save Project Changes" : "Save & Publish Installation"}</span>
             </>
           )}
         </button>

@@ -223,6 +223,76 @@ export async function insertProject(
   return { data: { id: cmsData?.id, slug: input.slug } };
 }
 
+export async function updateProjectById(
+  id: string,
+  input: CreateProjectInput
+): Promise<{ data?: { id: string; slug: string }; error?: string }> {
+  const supabase = createAdminClient();
+
+  const galleryMedia = [
+    input.coverImage,
+    ...(input.videoUrl ? [input.videoUrl] : []),
+  ];
+
+  // 1. Primary `projects` table
+  const { data, error } = await (supabase.from("projects") as any)
+    .update({
+      title: input.title,
+      slug: input.slug,
+      system_size: input.systemSize,
+      system_type: input.systemType,
+      location: input.location,
+      client_name: input.clientName,
+      completion_date: input.completionDate,
+      cover_image: input.coverImage,
+      gallery: galleryMedia,
+      hardware_specs: input.hardwareSpecs,
+      summary: input.summary,
+      description: input.description,
+      is_featured: input.isFeatured,
+    })
+    .eq("id", id)
+    .select("id, slug");
+
+  if (!error && Array.isArray(data) && data.length > 0) {
+    return { data: data[0] as { id: string; slug: string } };
+  }
+
+  // 2. Fallback to `inquiries` (`source = 'cms_project'`)
+  const payload = JSON.stringify({
+    clientName: input.clientName,
+    completionDate: input.completionDate,
+    coverImage: input.coverImage,
+    hardwareSpecs: input.hardwareSpecs,
+    summary: input.summary,
+    description: input.description,
+    isFeatured: input.isFeatured,
+  });
+
+  const { data: cmsData, error: cmsError } = await (
+    supabase.from("inquiries") as any
+  )
+    .update({
+      customer_name: input.title,
+      area: input.location,
+      property_type: input.systemType,
+      system_size: input.slug,
+      monthly_bill: input.systemSize,
+      cart_items: galleryMedia,
+      message: payload,
+    })
+    .eq("id", id)
+    .eq("source", CMS_FALLBACK_SOURCES.PROJECT)
+    .select("id")
+    .single();
+
+  if (cmsError) {
+    return { error: cmsError.message };
+  }
+
+  return { data: { id: cmsData?.id || id, slug: input.slug } };
+}
+
 export async function deleteProjectById(id: string): Promise<{ error?: string }> {
   const supabase = createAdminClient();
 
